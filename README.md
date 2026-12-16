@@ -1,5 +1,9 @@
 # Web Quality Skills
 
+**Fork de [Addy Osmani](https://github.com/addyosmani/web-quality-skills) mantenido por JomiSancho.** Seis habilidades para Codex con instalación en Windows, auditoría de archivos y DOM, pruebas de navegador y ejemplos para Laravel y WordPress. [Instalación](docs/codex-setup.md) · [Pruebas en español](docs/pruebas.md) · [Cambios y créditos](CHANGELOG.md)
+
+Usa un único método de instalación. El plugin conserva el identificador original para evitar duplicados. Si ya tienes la edición original, revisa su procedencia antes de cambiar de marketplace.
+
 An (unofficial) measurement-first collection of [Agent Skills](https://agentskills.io/) for optimizing web projects with [Google Lighthouse](https://developer.chrome.com/docs/lighthouse/overview/), Chrome DevTools for agents, Core Web Vitals, WCAG, and search guidance.
 
 **Stack-agnostic.** Works with any framework: React, Vue, Angular, Svelte, Next.js, Nuxt, Astro, plain HTML, and more.
@@ -46,13 +50,13 @@ Field data determines user impact. Lab traces reproduce and diagnose it. A `Perf
 add-skill is a powerful CLI tool that lets you install agent skills onto your coding agents from git repositories. Whether you're using OpenCode, Claude Code, Codex, or Cursor, the add-skill tool makes it simple to extend your agent's capabilities with specialized instruction sets. Use add-skill to automate release notes, create pull requests, integrate with external tools, and more. Simply run npx add-skill to get started.
 
 ```bash
-npx skills add addyosmani/web-quality-skills
+npx skills add JomiSancho/web-quality-skills
 ```
 
 or
 
 ```
-npx add-skill addyosmani/web-quality-skills
+npx add-skill JomiSancho/web-quality-skills
 ```
 
 Or manually:
@@ -66,8 +70,8 @@ cp -r skills/* ~/.claude/skills/
 Install as a versioned, namespaced plugin from inside Claude Code:
 
 ```text
-/plugin marketplace add addyosmani/web-quality-skills
-/plugin install web-quality-skills@addy-web-quality-skills
+/plugin marketplace add JomiSancho/web-quality-skills
+/plugin install web-quality-skills@jomi-web-quality-skills
 ```
 
 Skills are then namespaced (e.g. `/web-quality-skills:performance`) and update with `/plugin update`. The plugin reads the same `skills/` directory as the manual copy above — no duplication.
@@ -77,7 +81,7 @@ Skills are then namespaced (e.g. `/web-quality-skills:performance`) and update w
 Install directly via the Codex plugin marketplace (Codex CLI v0.142+):
 
 ```bash
-codex plugin marketplace add addyosmani/web-quality-skills
+codex plugin marketplace add JomiSancho/web-quality-skills
 codex plugin add web-quality-skills@web-quality-skills
 ```
 
@@ -93,7 +97,7 @@ troubleshooting.
 Install directly via Gemini CLI extensions:
 
 ```bash
-gemini extensions install https://github.com/addyosmani/web-quality-skills
+gemini extensions install https://github.com/JomiSancho/web-quality-skills
 ```
 
 Skills are auto-discovered by Gemini and activate when prompts match their description. See [docs/gemini-setup.md](docs/gemini-setup.md) for workspace mode and troubleshooting.
@@ -169,9 +173,9 @@ Specialized skill for the three Core Web Vitals that describe loading, responsiv
 **Trigger phrases:** "Core Web Vitals", "LCP", "INP", "CLS", "page experience"
 
 **Metrics covered:**
-- **LCP** (Largest Contentful Paint) < 2.5s
-- **INP** (Interaction to Next Paint) < 200ms
-- **CLS** (Cumulative Layout Shift) < 0.1
+- **LCP** (Largest Contentful Paint) ≤ 2.5s
+- **INP** (Interaction to Next Paint) ≤ 200ms
+- **CLS** (Cumulative Layout Shift) ≤ 0.1
 
 ### accessibility
 
@@ -218,8 +222,8 @@ Modern web development standards and security practices.
 | Metric | Good | Needs improvement | Poor |
 |--------|------|-------------------|------|
 | LCP | ≤ 2.5s | 2.5s – 4.0s | > 4.0s |
-| INP | ≤ 200ms | 200ms – 500ms | > 500ms |
-| CLS | ≤ 0.1 | 0.1 – 0.25 | > 0.25 |
+| INP | ≤ 200ms | > 200ms to ≤ 500ms | > 500ms |
+| CLS | ≤ 0.1 | > 0.1 to ≤ 0.25 | > 0.25 |
 
 Field Core Web Vitals are assessed at the 75th percentile; these thresholds are not a claim about a single lab run.
 

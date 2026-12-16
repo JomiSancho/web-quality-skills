@@ -1,7 +1,7 @@
 {
-  "name": "addy-web-quality-skills",
+  "name": "jomi-web-quality-skills",
   "owner": {
-    "name": "Addy Osmani"
+    "name": "JomiSancho"
   },
   "metadata": {
     "description": "Measurement-first Agent Skills for Lighthouse, Chrome DevTools, Core Web Vitals, WCAG 2.2, SEO, and agentic browsing."

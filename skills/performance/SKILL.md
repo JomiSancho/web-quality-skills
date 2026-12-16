@@ -1,13 +1,15 @@
 ---
 name: performance
-description: Optimize web performance for faster loading and better user experience. Use when asked to "speed up my site", "optimize performance", "reduce load time", "fix slow loading", "improve page speed", or "performance audit".
+description: Optimize web performance for faster loading and better user experience. Use when asked to "speed up my site", "optimize performance", "reduce load time", "fix slow loading", "improve page speed", or "performance audit". Also use for "acelerar una web, diagnosticar carga lenta, caché y rendimiento".
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.0"
+  version: "2.1.0"
 ---
 
 # Performance optimization
+
+Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Evidence-led performance optimization using real-user signals for prioritization and browser traces for diagnosis. Focuses on loading speed, runtime responsiveness, and resource delivery.
 
@@ -64,12 +66,12 @@ Preload only resources whose late discovery is visible in the trace. Each preloa
 <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
 ```
 
-**Prerender likely-next navigations** with the [Speculation Rules API](https://developer.chrome.com/docs/web-platform/prerender-pages):
+**Optionally prerender proven public, side-effect-free navigations** with the [Speculation Rules API](https://developer.chrome.com/docs/web-platform/prerender-pages):
 ```html
 <script type="speculationrules">
 {
   "prerender": [{
-    "where": { "href_matches": "/*" },
+    "where": { "href_matches": "/guide/next" },
     "eagerness": "moderate"
   }]
 }
@@ -167,8 +169,8 @@ debounce(fn, 300);
     sizes="(max-width: 600px) 100vw, 50vw"
     width="1200" 
     height="600"
-    alt="Hero image"
-    loading="lazy"
+    alt="Mountains reflected in a lake"
+    loading="eager"
     decoding="async">
 </picture>
 ```
@@ -246,24 +248,10 @@ Cache-Control: private, max-age=0, must-revalidate
 ```
 
 ### Service worker caching
-```javascript
-// Cache-first for static assets
-self.addEventListener('fetch', (event) => {
-  if (event.request.destination === 'image' ||
-      event.request.destination === 'style' ||
-      event.request.destination === 'script') {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        return cached || fetch(event.request).then((response) => {
-          const clone = response.clone();
-          caches.open('static-v1').then((cache) => cache.put(event.request, clone));
-          return response;
-        });
-      })
-    );
-  }
-});
-```
+
+Read the [tested service worker](scripts/public-assets.js). Generate the allowlist from your public build manifest, rotate the version on each deployment and retain old files on the server for older tabs. Only use immutable assets which never vary by user. Exclude authenticated pages, APIs, previews, redirects, failures and unlisted requests. Keep private responses out of shared caches even when they return 200.
+
+Test a temporary 404 followed by 200 at the same URL. Confirm a third request uses the good entry, then test invalidation on activation and preservation of unrelated caches. See [cacheable responses](https://developer.chrome.com/docs/workbox/modules/workbox-cacheable-response/).
 
 ## Runtime performance
 

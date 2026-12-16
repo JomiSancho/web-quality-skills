@@ -5,7 +5,7 @@ This repository is also a [Gemini CLI extension](https://geminicli.com/docs/exte
 ## Install (one command)
 
 ```bash
-gemini extensions install https://github.com/addyosmani/web-quality-skills
+gemini extensions install https://github.com/JomiSancho/web-quality-skills
 ```
 
 Make sure you have installed the [Gemini CLI](https://geminicli.com/).

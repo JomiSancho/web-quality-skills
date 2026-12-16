@@ -1,13 +1,15 @@
 ---
 name: accessibility
-description: Audit and improve web accessibility following WCAG 2.2 guidelines. Use when asked to "improve accessibility", "a11y audit", "WCAG compliance", "screen reader support", "keyboard navigation", or "make accessible".
+description: Audit and improve web accessibility following WCAG 2.2 guidelines. Use when asked to "improve accessibility", "a11y audit", "WCAG compliance", "screen reader support", "keyboard navigation", or "make accessible". Also use for "auditar accesibilidad, contraste, teclado o formularios".
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.0.1"
+  version: "2.1.0"
 ---
 
 # Accessibility (a11y)
+
+Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Comprehensive accessibility guidelines based on WCAG 2.2 and Lighthouse accessibility audits. Goal: make content usable by everyone, including people with disabilities.
 
@@ -102,11 +104,11 @@ If the live tools are unavailable, use Lighthouse CLI or axe for automated cover
 
 | Text Size | AA minimum | AAA enhanced |
 |-----------|------------|--------------|
-| Normal text (< 24px / < 18.66px bold) | 4.5:1 | 7:1 |
-| Large text (≥ 24px / ≥ 18.66px bold) | 3:1 | 4.5:1 |
+| Normal text (< 24px / < 18⅔px bold) | 4.5:1 | 7:1 |
+| Large text (≥ 24px / ≥ 18⅔px bold) | 3:1 | 4.5:1 |
 | UI components & graphics | 3:1 | 3:1 |
 
-WCAG defines large text in points: at least 18pt, or 14pt bold. At 1pt = 1.333 CSS px, that is 24px, or about 18.66px bold.
+WCAG defines large text in points: at least 18pt, or 14pt bold. At 1pt = 1.333 CSS px, that is 24px, or about 18⅔px bold.
 
 ```css
 /* ❌ Low contrast (2.5:1) */
@@ -203,13 +205,10 @@ element.addEventListener('keydown', (e) => {
 /* ❌ Never remove focus outlines */
 *:focus { outline: none; }
 
-/* ✅ Use :focus-visible for keyboard-only focus */
-:focus {
-  outline: none;
-}
+/* Keep the browser fallback. Verify the indicator on each background. */
 
 :focus-visible {
-  outline: 2px solid currentColor; /* inherits text color → already contrast-checked */
+  outline: 2px solid currentColor; /* check against adjacent colors */
   outline-offset: 2px;
 }
 
@@ -242,7 +241,9 @@ Provide a skip link so keyboard users can bypass repetitive navigation. See the 
 
 ### Target size (2.5.8) — new in 2.2
 
-Interactive targets must be at least **24 × 24 CSS pixels** (AA). Exceptions: inline text links, elements where the browser controls the size, and targets where a 24px circle centered on the bounding box does not overlap another target.
+[WCAG 2.5.8 AA](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) requires 24 × 24 CSS px unless an exception applies. For spacing, center a 24px diameter circle on each undersized target's bounding box. It must not intersect any other target or another undersized target's circle. Also check equivalent controls on the same page, inline targets, unmodified user-agent sizes and essential or legally required presentation. Document the applicable exception. 44 × 44 is the enhanced AAA criterion (with its own exceptions). 48 × 48 is a useful touch design goal.
+
+Test keyboard entry, reverse traversal, Escape, focus restoration and submit errors. Try reduced motion. For complex dialogs, validation and status messages, check names, reading order and announcements with a screen reader. Record reader and browser versions or mark pending. Axe alone cannot establish WCAG conformance.
 
 ```css
 /* ✅ Minimum target size */
@@ -433,7 +434,7 @@ axe https://example.com
 - [ ] **High contrast:** Test with Windows High Contrast Mode
 - [ ] **Reduced motion:** Test with `prefers-reduced-motion: reduce`
 - [ ] **Focus order:** Logical and follows visual order
-- [ ] **Target size:** Interactive elements meet 24×24px minimum
+- [ ] **Target size:** Interactive elements meet 24×24 CSS px or document a 2.5.8 exception
 
 See the [screen reader commands reference](references/A11Y-PATTERNS.md#screen-reader-commands) for VoiceOver and NVDA shortcuts.
 

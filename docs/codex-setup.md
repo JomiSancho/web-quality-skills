@@ -5,7 +5,7 @@ This repository is also a [Codex plugin](https://developers.openai.com/plugins/b
 ## Install
 
 ```bash
-codex plugin marketplace add addyosmani/web-quality-skills
+codex plugin marketplace add JomiSancho/web-quality-skills
 codex plugin add web-quality-skills@web-quality-skills
 ```
 

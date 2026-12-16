@@ -1,13 +1,15 @@
 ---
 name: seo
-description: Optimize for search engine visibility and ranking. Use when asked to "improve SEO", "optimize for search", "fix meta tags", "add structured data", "sitemap optimization", or "search engine optimization".
+description: Optimize for search engine visibility and ranking. Use when asked to "improve SEO", "optimize for search", "fix meta tags", "add structured data", "sitemap optimization", or "search engine optimization". Also use for "revisar SEO técnico, indexación, paginación o datos estructurados".
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.0.1"
+  version: "2.1.0"
 ---
 
 # SEO optimization
+
+Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Search engine optimization based on Lighthouse SEO audits and Google Search guidelines. Focus on technical SEO, on-page optimization, and structured data.
 
@@ -70,18 +72,22 @@ Sitemap: https://example.com/sitemap.xml
 
 **Canonical URLs:**
 ```html
-<!-- Prevent duplicate content issues -->
-<link rel="canonical" href="https://example.com/page">
-
-<!-- Self-referencing canonical (recommended) -->
-<link rel="canonical" href="https://example.com/current-page">
-
 <!-- Paginated content: each page canonicalizes to itself, not to page 1 -->
 <link rel="canonical" href="https://example.com/products?page=2">
 <!-- Google no longer uses rel="prev" / rel="next" (other search engines may) -->
 ```
 
+Check one canonical per document. For [pagination](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading), follow crawlable `<a href>` links to page 2 and back. Verify the final URL and matching canonical for each distinct page.
+
+A robots.txt block may prevent discovery of [noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing). Protect private pages with authorization. Public indexing checks do not apply to private screens.
+
+### WordPress pilot
+
+Compare a published post, a category and page 2. Check the theme's internal links, canonical from HTML or HTTP, status after redirects and chosen permalink format. Inspect sitemap index and child maps for published canonical posts and exclude drafts, previews and private posts. Compare theme and plugin JSON-LD by entity, type and `@id`, including `@graph`. Investigate duplicate owners before disabling either. Validate semantics and feature support separately. Keep content strategy and Search Console changes in a dedicated SEO workflow such as SEO con Criterio when available.
+
 ### XML sitemap
+
+[Google ignores priority and changefreq](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap). Use accurate lastmod only for meaningful changes.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -89,14 +95,10 @@ Sitemap: https://example.com/sitemap.xml
   <url>
     <loc>https://example.com/</loc>
     <lastmod>2024-01-15</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://example.com/products</loc>
     <lastmod>2024-01-14</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
   </url>
 </urlset>
 ```
@@ -123,7 +125,7 @@ https://example.com/products/item/category/subcategory/blue-widget-2024-sale-dis
 **URL guidelines:**
 - Use hyphens, not underscores
 - Lowercase only
-- Keep short (< 75 characters)
+- Prefer short, readable paths. Avoid hard character limits.
 - Include target keywords naturally
 - Avoid parameters when possible
 - Use HTTPS always
@@ -313,6 +315,8 @@ Training controls such as `GPTBot` and `ClaudeBot` are distinct from search and 
 .mobile-friendly-link {
   padding: 12px;
   font-size: 16px;
+  display: inline-block;
+  /* Comfortable design size. See WCAG 2.5.8 for AA and exceptions. */
   min-height: 48px;
   min-width: 48px;
 }

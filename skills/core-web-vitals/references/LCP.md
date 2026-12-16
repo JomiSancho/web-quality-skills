@@ -6,7 +6,7 @@ Largest Contentful Paint (LCP) measures when the largest content element in the 
 
 - An `<img>` element
 - An `<image>` element inside `<svg>`
-- A `<video>` element with poster image
+- A `<video>` poster or first frame, whichever is painted first ([LCP candidates](https://web.dev/articles/lcp))
 - An element with a background image via `url()`
 - A block-level element containing text nodes
 
@@ -77,7 +77,7 @@ res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
 <head>
   <!-- Inline critical CSS -->
   <style>
-    /* Only above-fold styles, < 14KB */
+    /* Only styles shown to be worth inlining by measurements */
     .hero { /* ... */ }
     .nav { /* ... */ }
   </style>
@@ -144,10 +144,11 @@ function Page() {
 ```jsx
 import Image from 'next/image';
 
-// LCP image with priority
+// Next.js 16+. Use preload instead only for late discovery.
 <Image 
   src="/hero.jpg"
-  priority
+  loading="eager"
+  fetchPriority="high"
   fill
   sizes="100vw"
   alt="Hero"

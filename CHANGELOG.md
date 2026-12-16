@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 · JomiSancho fork
+
+Based on [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills/commit/afa8da942115f2961fdbfa80807ea0b232ff6c00), under the original MIT license.
+
+- Integrated [#20 by hashahid](https://github.com/addyosmani/web-quality-skills/pull/20) for Codex on Windows and [#21](https://github.com/addyosmani/web-quality-skills/pull/21), [#22](https://github.com/addyosmani/web-quality-skills/pull/22) and [#23](https://github.com/addyosmani/web-quality-skills/pull/23) by jwcastillo for contrast, forms, HTTP permissions, nonces, Trusted Types and pagination.
+- Added Spanish triggers, source parsing with Python and scoped DOM audits with Playwright and Axe. The Bash entry point now delegates to Python. A source scan only reports potential problems.
+- Tested keyboard and form patterns. Clarified target exceptions and manual checks. Separated dependency review from remediation. Fixed the SRI link.
+- Updated technical SEO, pagination, sitemap, FAQ and private page guidance. Added WordPress and Laravel pilot workflows.
+- Limited service worker storage to explicitly public immutable assets. Separated collection consent and route templates from measurements.
+- Aligned inclusive field p75 thresholds and updated LCP candidates, Next.js advice and conditions for speculative loading.
+- Added [release checks](docs/pruebas.md), including Codex discovery and cross-browser-size comparison.
+
 ## 2.0.1
 
 ### Fixed

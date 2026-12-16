@@ -86,6 +86,8 @@ Use the type that matches the page's visible content and current search-feature 
 
 ## FAQ
 
+Google [retired FAQ rich results on 7 May 2026](https://developers.google.com/search/updates). Use [FAQPage](https://schema.org/FAQPage) only for visible questions and answers with a semantic use case. Validate vocabulary independently from Google's supported features.
+
 ```html
 <script type="application/ld+json">
 {

@@ -1,13 +1,15 @@
 ---
 name: web-quality-audit
-description: Run an evidence-led web quality audit covering performance, accessibility, SEO, best practices, and agentic browsing. Use when asked to "audit my site", "review web quality", "run lighthouse audit", "check page quality", or "optimize my website".
+description: Run an evidence-led web quality audit covering performance, accessibility, SEO, best practices, and agentic browsing. Use when asked to "audit my site", "review web quality", "run lighthouse audit", "check page quality", or "optimize my website". Also use for "auditar la calidad web, revisar un sitio o comparar versiones".
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.0"
+  version: "2.1.0"
 ---
 
 # Web quality audit
+
+Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Comprehensive quality review that combines live browser evidence with source inspection. Covers Performance, Accessibility, SEO, Best Practices, and Agentic Browsing without treating an aggregate score as proof of quality.
 
@@ -21,6 +23,12 @@ Comprehensive quality review that combines live browser evidence with source ins
 4. Categorize by user impact and confidence, then make or recommend specific fixes.
 5. Re-run equivalent automated checks and the affected manual flows. Report what is verified and what still needs field or human validation.
 
+## Repeatable checks
+
+Read [the local audit workflow](references/WORKFLOW.md) for executable examples, two pilot journeys and before/after comparison. Resolve scripts from this skill directory. Prefer the rendered DOM for client-rendered pages. Report discrepancies with source separately.
+
+Evaluate field p75 for the same route, form factor, period and source. All three must be good for a combined pass. Missing CrUX or no qualifying interaction means `no-data` for that signal. A local trace cannot fill the gap. Separate automated results, hypotheses and pending manual checks.
+
 ## Tool routing
 
 Use the best capability already available; do not block the audit on optional setup.
@@ -31,7 +39,7 @@ Use the best capability already available; do not block the audit on optional se
 | Real-user performance | CrUX values included in current DevTools trace summaries | PageSpeed Insights/CrUX Vis; direct CrUX API only when a key is already available or automation is requested |
 | Accessibility, SEO, Best Practices, Agentic Browsing | Run a live Lighthouse audit; with Chrome DevTools MCP, use `lighthouse_audit` | Category-specific Lighthouse CLI audits plus manual checks |
 | Rendered semantics and interaction | Inspect the accessibility tree and exercise the UI; with Chrome DevTools MCP, use `take_snapshot` and focused `evaluate_script` | Browser/manual testing |
-| Source smoke test | `scripts/analyze.sh <path>` | Direct source inspection |
+| Source smoke test | `python scripts/analyze.py <path>` | Direct source inspection |
 
 Chrome DevTools MCP's `lighthouse_audit` intentionally excludes performance. Its navigation mode reloads the page; use snapshot mode when preserving the current authenticated or user-created state matters. The static analyzer is a fast smoke test, not a substitute for a rendered-page audit.
 
@@ -39,20 +47,20 @@ Chrome DevTools MCP's `lighthouse_audit` intentionally excludes performance. Its
 
 ### Performance
 
-**Core Web Vitals** — Must pass for good page experience:
-* **LCP (Largest Contentful Paint) < 2.5s.** The largest visible element must render quickly. Optimize images, fonts, and server response time.
-* **INP (Interaction to Next Paint) < 200ms.** User interactions must feel instant. Reduce JavaScript execution time and break up long tasks.
-* **CLS (Cumulative Layout Shift) < 0.1.** Content must not jump around. Set explicit dimensions on images, embeds, and ads.
+**Core Web Vitals** — Good field thresholds at p75
+* **LCP (Largest Contentful Paint) ≤ 2.5s.** The largest visible element must render quickly. Optimize images, fonts, and server response time.
+* **INP (Interaction to Next Paint) ≤ 200ms.** User interactions must feel instant. Reduce JavaScript execution time and break up long tasks.
+* **CLS (Cumulative Layout Shift) ≤ 0.1.** Content must not jump around. Set explicit dimensions on images, embeds, and ads.
 
 **Resource Optimization:**
 * **Compress images.** Use WebP/AVIF with fallbacks. Serve correctly sized images via `srcset`.
 * **Minimize JavaScript.** Remove unused code. Use code splitting. Defer non-critical scripts.
-* **Optimize CSS.** Extract critical CSS. Remove unused styles. Avoid `@import`.
-* **Efficient fonts.** Use `font-display: swap`. Preload critical fonts. Subset to needed characters.
+* **Optimize CSS.** Inspect blocking styles and remove unused rules. Test inlining only when traces justify it.
+* **Efficient fonts.** Use `font-display: swap`. Preload fonts only for demonstrated discovery delays. Subset to needed characters.
 
 **Loading Strategy:**
-* **Preconnect to origins.** Add `<link rel="preconnect">` for third-party domains.
-* **Preload critical assets.** LCP images, fonts, and above-fold CSS.
+* **Preconnect selectively.** Consider only critical third-party origins after measuring connection delays.
+* **Prioritize measured bottlenecks.** Preload only late-discovered critical resources.
 * **Lazy load below-fold content.** Images, iframes, and heavy components.
 * **Cache effectively.** Long cache TTLs for static assets. Immutable caching for hashed files.
 
@@ -83,6 +91,8 @@ Chrome DevTools MCP's `lighthouse_audit` intentionally excludes performance. Its
 
 ### SEO
 
+Apply indexability checks to public pages intended for discovery. Private screens need access controls and cache isolation. For those screens public SEO is `not-applicable`.
+
 **Crawlability:**
 * **Valid robots.txt.** Doesn't block important resources.
 * **XML sitemap.** Lists all important pages. Submitted to Search Console.
@@ -96,10 +106,10 @@ Chrome DevTools MCP's `lighthouse_audit` intentionally excludes performance. Its
 * **Descriptive link text.** Not "click here" or "read more".
 
 **Technical SEO:**
-* **Mobile-friendly.** Responsive design. Tap targets ≥ 48px.
+* **Mobile-friendly.** Responsive design. Check 24 × 24 CSS px or a WCAG 2.5.8 exception. 48px is a design goal.
 * **HTTPS.** Secure connection required.
 * **Page experience signals.** Use field Core Web Vitals as evidence, without promising a ranking change.
-* **Structured data.** JSON-LD for rich snippets (Article, Product, FAQ, etc.).
+* **Structured data.** Validate visible content against Schema.org and check Google eligibility separately. FAQPage has no Google rich result.
 
 ### Best practices
 
@@ -181,8 +191,8 @@ When performing an audit, structure findings as:
 ## Quick checklist
 
 ### Before every deploy
-- [ ] Core Web Vitals passing
-- [ ] No accessibility errors (axe/Lighthouse)
+- [ ] Report p75 by cohort when available. Missing field data alone never blocks a staging release.
+- [ ] Triage Axe/Lighthouse results and test critical paths manually
 - [ ] No console errors
 - [ ] HTTPS working
 - [ ] Meta tags present
@@ -190,8 +200,8 @@ When performing an audit, structure findings as:
 ### Weekly review
 - [ ] Check Search Console for issues
 - [ ] Review Core Web Vitals trends
-- [ ] Update dependencies
-- [ ] Test with screen reader
+- [ ] Audit dependency lockfiles and propose scoped updates separately
+- [ ] Test changed high-risk flows with a screen reader
 
 ### Monthly deep dive
 - [ ] Full Lighthouse audit

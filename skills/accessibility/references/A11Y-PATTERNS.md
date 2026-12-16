@@ -6,38 +6,30 @@ Practical, copy-paste-ready patterns for common accessibility requirements. Each
 
 ## Modal focus trap
 
-Trap keyboard focus inside a modal dialog so Tab/Shift+Tab cycle through its focusable elements and Escape closes it.
+Use native modality to keep background controls inert. Choose initial focus deliberately. For long content or an empty dialog use a heading with `tabindex="-1"`. Keep a working close control in production.
 
-```javascript
-function openModal(modal) {
-  const focusableElements = modal.querySelectorAll(
-    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-  );
-  const firstElement = focusableElements[0];
-  const lastElement = focusableElements[focusableElements.length - 1];
-
-  modal.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') {
-      if (e.shiftKey && document.activeElement === firstElement) {
-        e.preventDefault();
-        lastElement.focus();
-      } else if (!e.shiftKey && document.activeElement === lastElement) {
-        e.preventDefault();
-        firstElement.focus();
-      }
-    }
-    if (e.key === 'Escape') {
-      closeModal();
-    }
-  });
-
-  firstElement.focus();
-}
+```html
+<button id="open" type="button">Edit details</button>
+<dialog id="edit" aria-labelledby="heading">
+  <h2 id="heading" tabindex="-1">Edit details</h2>
+  <button type="button" disabled>Save</button>
+  <button id="cancel" type="button">Cancel</button>
+  <button id="finish" type="button">Done</button>
+</dialog>
+<script>
+const openerButton = document.querySelector('#open');
+const dialog = document.querySelector('#edit');
+openerButton.addEventListener('click', () => {
+  dialog.showModal();
+  (dialog.querySelector('button:enabled') || dialog.querySelector('h2')).focus();
+});
+dialog.querySelectorAll('button').forEach(button =>
+  button.addEventListener('click', () => dialog.close()));
+dialog.addEventListener('close', () => openerButton.focus());
+</script>
 ```
 
-The native `<dialog>` element handles focus trapping automatically—prefer it when browser support allows.
-
----
+Check Tab and Shift+Tab with the first action disabled. Neither may activate the underlying page. Close with Escape and with the button. Check return to the opener or a logical successor if removed. See the [WAI dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
 ## Skip link
 
@@ -73,38 +65,34 @@ Allows keyboard users to bypass repetitive navigation and jump straight to main 
 
 ## Error handling
 
-Announce errors to screen readers and focus the first invalid field on submit.
+Keep a persistent live region and associate each message with its input. Revalidate on each submit and also validate on the server.
 
 ```html
-<form novalidate>
+<form id="contact" method="post" novalidate>
   <div id="error-summary" role="alert"></div>
-  <div class="field" aria-live="polite">
-    <label for="email">Email</label>
-    <input type="email" id="email"
-           aria-invalid="true"
-           aria-describedby="email-error">
-    <p id="email-error" class="error" role="alert">
-      Please enter a valid email address (e.g., name@example.com)
-    </p>
-  </div>
+  <label for="email">Email</label>
+  <input type="email" name="email" id="email" required autocomplete="email"
+         aria-describedby="email-error">
+  <p id="email-error"></p>
+  <button type="submit">Continue</button>
 </form>
-```
-
-```javascript
-form.addEventListener('submit', (e) => {
-  const errors = form.querySelectorAll('[aria-invalid="true"]');
-  if (errors.length) {
-    e.preventDefault();
-
-    const errorSummary = document.getElementById('error-summary');
-    errorSummary.textContent =
-      `${errors.length} errors found. Please fix them and try again.`;
-    errors[0].focus();
+<script>
+const form = document.querySelector('#contact');
+const field = form.querySelector('#email');
+form.addEventListener('submit', event => {
+  const valid = field.validity.valid;
+  field.setAttribute('aria-invalid', String(!valid));
+  form.querySelector('#email-error').textContent =
+    valid ? '' : 'Enter an email such as name@example.org.';
+  form.querySelector('#error-summary').textContent =
+    valid ? '' : 'One field needs your attention.';
+  if (!valid) {
+    event.preventDefault();
+    field.focus();
   }
 });
+</script>
 ```
-
----
 
 ## Form labels
 

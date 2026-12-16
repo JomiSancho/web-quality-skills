@@ -1,13 +1,15 @@
 ---
 name: best-practices
-description: Apply modern web development best practices for security, compatibility, and code quality. Use when asked to "apply best practices", "security audit", "modernize code", "code quality review", or "check for vulnerabilities".
+description: Apply modern web development best practices for security, compatibility, and code quality. Use when asked to "apply best practices", "security audit", "modernize code", "code quality review", or "check for vulnerabilities". Also use for "revisar cabeceras HTTP, permisos, dependencias o buenas prácticas web".
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.0.1"
+  version: "2.1.0"
 ---
 
 # Best practices
+
+Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Modern web development standards based on Lighthouse best practices audits. Covers security, browser compatibility, and code quality patterns.
 
@@ -128,7 +130,7 @@ If you must load a polyfill at runtime, append a script element — never use `d
 </script>
 ```
 
-**Never load polyfills from a third-party CDN you don't control.** The `polyfill.io` service was [compromised in mid-2024](https://sansec.io/research/polyfill-supply-chain-attack) in a supply-chain attack and used to serve malware to ~100k sites. Self-host, or use a vetted mirror (e.g. [Cloudflare's `cdnjs` polyfill build](https://blog.cloudflare.com/polyfill-io-now-available-on-cdnjs-reduce-your-supply-chain-risk/)) — and pin the version with [Subresource Integrity](#subresource-integrity-sri-for-third-party-scripts).
+**Never load polyfills from a third-party CDN you don't control.** The `polyfill.io` service was [compromised in mid-2024](https://sansec.io/research/polyfill-supply-chain-attack) in a supply-chain attack and used to serve malware to ~100k sites. Self-host, or use a vetted mirror (e.g. [Cloudflare's `cdnjs` polyfill build](https://blog.cloudflare.com/polyfill-io-now-available-on-cdnjs-reduce-your-supply-chain-risk/)) — and pin the version with [Subresource Integrity](references/SECURITY.md#subresource-integrity-sri-for-third-party-scripts).
 
 ---
 
@@ -266,7 +268,7 @@ module.exports = {
 
 **Strip `sourcesContent` from production maps** when uploading to your error tracker. By default, bundlers embed the full original source inside the `.map` file — anyone who obtains the map (including via a misconfigured upload step) gets your unminified code. Configure your bundler to omit `sourcesContent`, or use a Sentry/Bugsnag CLI flag that does so when uploading.
 
-For Vite, prefer `sourcemap: 'hidden'` over `'true'` so the `//# sourceMappingURL=` comment isn't emitted into the bundle.
+Vite `build.sourcemap: 'hidden'` and Webpack hidden maps suppress the reference comment. The map files still exist. Upload privately if required, exclude them from the public artifact and check the deployment manifest.
 
 ---
 
@@ -417,6 +419,10 @@ findNearbyButton.addEventListener('click', async () => {
 });
 ```
 
+### Verify the delivered response
+
+Compare intended policy with the actual document response after redirects, middleware, caching and CDN processing. Use an authorized local test origin. In Laravel compare public, authenticated and denied requests, including middleware errors. In WordPress compare anonymous cached pages with uncached authenticated previews. Inspect effective CSP and Permissions-Policy in the browser without requesting devices. Record only directive names and outcomes. See [Permissions Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Permissions_Policy).
+
 ### Permissions policy
 
 Send `Permissions-Policy` as an HTTP response header. Browsers ignore it in `<meta http-equiv>`. Origins in the header are double-quoted strings.
@@ -437,7 +443,7 @@ To delegate a feature to one embedded frame, use the iframe `allow` attribute (f
 
 ### Security (critical)
 - [ ] HTTPS enabled, no mixed content
-- [ ] No vulnerable dependencies (`npm audit`)
+- [ ] Record separate npm and Composer audit outcomes and unresolved advisories
 - [ ] CSP headers configured (with `frame-ancestors`, `base-uri`, `form-action`)
 - [ ] `require-trusted-types-for 'script'` enforced (or report-only during rollout)
 - [ ] Third-party `<script>`/`<link rel="stylesheet">` pinned with SRI hashes

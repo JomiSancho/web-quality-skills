@@ -59,7 +59,7 @@ Content-Security-Policy:
 
 ## Trusted Types (modern DOM-XSS defense)
 
-A strict CSP blocks loading untrusted *script files*, but it doesn't stop a string from reaching `innerHTML`, `eval`, or other DOM-XSS sinks. Trusted Types — Baseline across all major browsers since early 2026 — closes that hole by making sinks reject raw strings and accept only typed objects produced by a named policy.
+Where supported, enforce Trusted Types to require typed values at covered DOM sinks. Prefer `textContent` for plain text and a reviewed sanitizer for HTML. Test the effective CSP in each browser. [MDN covers default policies](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API).
 
 ```
 Content-Security-Policy: require-trusted-types-for 'script'; trusted-types app-html;
@@ -121,28 +121,9 @@ Permissions-Policy: geolocation=(), microphone=(), camera=()
 
 ## No vulnerable libraries
 
-```bash
-# Check for vulnerabilities
-npm audit
-yarn audit
-
-# Auto-fix when possible
-npm audit fix
-
-# Check specific package
-npm ls lodash
-```
-
-**Keep dependencies updated:**
-```json
-// package.json
-{
-  "scripts": {
-    "audit": "npm audit --audit-level=moderate",
-    "update": "npm update && npm audit fix"
-  }
-}
-```
+1. **Audit.** In each applicable project, use `npm audit --json` for npm and `composer audit --locked --format=json` for Composer. Use the repository's native tooling for other lockfiles. Verify approved registry access first. Distinguish tool failure or missing data from findings. Record package, affected range, runtime exposure, available fix and dependency path. Keep outputs private.
+2. **Change.** Propose minimal scoped upgrades in a separate change. Review compatibility and the lockfile diff. Never auto-fix during an audit.
+3. **Verify.** Repeat each audit, run the relevant application tests and check the delivered artifact. Report residual risk and a rollback path.
 
 **Known vulnerable patterns to avoid:**
 ```javascript

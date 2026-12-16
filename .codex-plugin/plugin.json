@@ -1,20 +1,20 @@
 {
   "name": "web-quality-skills",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Measurement-first Agent Skills for Lighthouse, Chrome DevTools, Core Web Vitals, WCAG 2.2, SEO, and agentic browsing.",
   "author": {
-    "name": "Addy Osmani",
-    "url": "https://github.com/addyosmani"
+    "name": "JomiSancho",
+    "url": "https://github.com/JomiSancho"
   },
-  "homepage": "https://github.com/addyosmani/web-quality-skills",
-  "repository": "https://github.com/addyosmani/web-quality-skills",
+  "homepage": "https://github.com/JomiSancho/web-quality-skills",
+  "repository": "https://github.com/JomiSancho/web-quality-skills",
   "license": "MIT",
   "skills": "./skills/",
   "interface": {
-    "displayName": "Web Quality Skills",
-    "shortDescription": "Measured Lighthouse, Core Web Vitals, accessibility, SEO, and agentic web quality.",
+    "displayName": "Web Quality Skills · JomiSancho",
+    "shortDescription": "Auditoría web con pruebas de rendimiento, accesibilidad, SEO y buenas prácticas.",
     "longDescription": "Measurement-first workflows for auditing and improving performance, Core Web Vitals, WCAG 2.2 accessibility, SEO, browser best practices, and agentic browsing.",
-    "developerName": "Addy Osmani",
+    "developerName": "JomiSancho",
     "category": "Productivity",
     "capabilities": [
       "Interactive",
@@ -22,9 +22,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Audit this site for web quality issues.",
-      "Diagnose and improve Core Web Vitals.",
-      "Review accessibility, SEO, and best practices."
+      "Audita la calidad web de esta página.",
+      "Revisa accesibilidad y navegación por teclado.",
+      "Compara rendimiento y Core Web Vitals."
     ]
   }
 }

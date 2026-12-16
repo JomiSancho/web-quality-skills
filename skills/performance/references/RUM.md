@@ -13,28 +13,33 @@ Prefer the `web-vitals` library over hand-written `PerformanceObserver` code. It
 ```javascript
 import {onCLS, onINP, onLCP} from 'web-vitals';
 
-function sendToRum({name, value, rating, id, navigationType}) {
+// App-owned route names mapped to constant templates. Skip unknown routes.
+const routes = new Map([
+  ['catalog', '/catalog'],
+  ['campaign', '/campaign/:campaign']
+]);
+function sendToRum({name, value, rating, navigationType}) {
+  const route = routes.get(window.APP_ROUTE_NAME);
+  if (!route || window.rumAllowed?.() !== true) return;
   const body = JSON.stringify({
-    name,
-    value,
-    rating,
-    id,
-    navigationType,
-    path: location.pathname,
-    release: window.APP_RELEASE
+    name, value, rating, navigationType, route,
+    release: window.APP_RELEASE // public build label only
   });
-
-  if (!navigator.sendBeacon?.('/rum', body)) {
-    fetch('/rum', {method: 'POST', body, keepalive: true});
-  }
+  fetch('/rum', {
+    method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+    redirect: 'error', body, keepalive: true
+  }).catch(() => {}); // telemetry must not break the journey
 }
 
-onCLS(sendToRum);
-onINP(sendToRum);
-onLCP(sendToRum);
+// Register only after the application's collection decision.
+if (window.rumAllowed?.() === true) {
+  onCLS(sendToRum);
+  onINP(sendToRum);
+  onLCP(sendToRum);
+}
 ```
 
-Adapt the payload to the existing backend. Do not include query strings, user-entered text, full DOM fragments, or other personal data. The `web-vitals/attribution` build can add element or script details; review them and send only explicit, low-cardinality fields that fit the site's privacy model.
+For client-side navigation bind the correct template to the measured lifecycle, or skip attribution. Define sampling, retention, access and server log redaction before enabling the endpoint. Adapt the payload to the existing backend. Do not include query strings, user-entered text, full DOM fragments, or other personal data. The `web-vitals/attribution` build can add element or script details; review them and send only explicit, low-cardinality fields that fit the site's privacy model.
 
 ## Collection rules
 

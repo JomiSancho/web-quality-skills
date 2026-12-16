@@ -1,13 +1,15 @@
 ---
 name: core-web-vitals
-description: Optimize Core Web Vitals (LCP, INP, CLS) for better page experience using field and lab evidence. Use when asked to "improve Core Web Vitals", "fix LCP", "reduce CLS", "optimize INP", "page experience optimization", or "fix layout shifts".
+description: Optimize Core Web Vitals (LCP, INP, CLS) for better page experience using field and lab evidence. Use when asked to "improve Core Web Vitals", "fix LCP", "reduce CLS", "optimize INP", "page experience optimization", or "fix layout shifts". Also use for "medir las métricas web principales, saltos de diseño y respuesta a interacciones".
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.0"
+  version: "2.1.0"
 ---
 
 # Core Web Vitals optimization
+
+Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Targeted optimization for the three Core Web Vitals using field data to identify user impact and browser traces to diagnose causes.
 
@@ -26,21 +28,25 @@ If only source code is available, identify likely causes but do not claim that L
 
 | Metric | Measures | Good | Needs work | Poor |
 |--------|----------|------|------------|------|
-| **LCP** | Loading | ≤ 2.5s | 2.5s – 4s | > 4s |
-| **INP** | Interactivity | ≤ 200ms | 200ms – 500ms | > 500ms |
-| **CLS** | Visual Stability | ≤ 0.1 | 0.1 – 0.25 | > 0.25 |
+| **LCP** | Loading | ≤ 2.5s | > 2.5s to ≤ 4s | > 4s |
+| **INP** | Interactivity | ≤ 200ms | > 200ms to ≤ 500ms | > 500ms |
+| **CLS** | Visual Stability | ≤ 0.1 | > 0.1 to ≤ 0.25 | > 0.25 |
 
 Google measures at the **75th percentile** — 75% of page visits must meet "Good" thresholds.
 
 ---
 
+### Private journeys
+
+For a synthetic campaign, trace an initial open, keyboard filtering, then invalid submission. Identify the LCP candidate, input delay, processing and presentation time, then inspect shifts when errors appear. Check recent-input exclusions before attributing shifts to CLS. Reserve space where needed. Repeat at least three equivalent navigations for lab comparisons, reporting median and range. Never label one trace as field p75. Record absent [CrUX](https://web.dev/articles/vitals) as `no-data` and never send private URLs to external tools.
+
 ## LCP: Largest Contentful Paint
 
 LCP measures when the largest visible content element renders. Usually this is:
-- Hero image or video
+- Image or video (poster or first frame, whichever paints first)
 - Large text block
 - Background image
-- `<svg>` element
+- `<image>` inside an SVG. The SVG container alone does not qualify.
 
 ### Common LCP issues
 
@@ -95,7 +101,7 @@ For sites with predictable same-origin journeys, prerendering a likely next page
 <script type="speculationrules">
 {
   "prerender": [{
-    "where": { "href_matches": "/*" },
+    "where": { "href_matches": "/guide/next" },
     "eagerness": "moderate"
   }]
 }
@@ -121,14 +127,14 @@ Caveats:
 ### LCP optimization checklist
 
 ```markdown
-- [ ] TTFB < 800ms (use CDN, edge caching)
+- [ ] Investigate high TTFB. Cache only eligible public responses.
 - [ ] LCP resource is discoverable in initial HTML and prioritized; preload only if the trace shows late discovery
 - [ ] LCP image optimized (WebP/AVIF, correct size)
-- [ ] Critical CSS inlined (< 14KB)
+- [ ] Evaluate blocking CSS against a measured baseline. Inline only if worth the cache and CSP cost.
 - [ ] No render-blocking JavaScript in <head>
 - [ ] Fonts don't block text rendering (font-display: swap)
 - [ ] LCP element in initial HTML (not JS-rendered)
-- [ ] Speculation Rules added for likely-next navigations (moderate eagerness)
+- [ ] Consider speculation only for proven public, side-effect-free journeys.
 ```
 
 ### LCP element identification
@@ -182,10 +188,12 @@ When adding or reviewing production collection, read [the first-party RUM refere
 ## Framework quick fixes
 
 ### Next.js
+
+[Next.js 16 deprecates priority](https://nextjs.org/docs/app/api-reference/components/image#priority). Use eager loading to remove an unintended lazy delay and high fetch priority for a known critical image. Choose `preload` instead for demonstrably late discovery. Do not combine that prop with loading or fetchPriority.
 ```jsx
-// LCP: Use next/image with priority
+// LCP: Confirmed LCP candidate, already discoverable in HTML
 import Image from 'next/image';
-<Image src="/hero.jpg" priority fill alt="Hero" />
+<Image src="/hero.jpg" loading="eager" fetchPriority="high" width={1200} height={600} alt="Coast at sunset" />
 
 // INP: Use dynamic imports
 const HeavyComponent = dynamic(() => import('./Heavy'), { ssr: false });
