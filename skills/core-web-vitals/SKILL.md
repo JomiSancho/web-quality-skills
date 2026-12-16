@@ -1,15 +1,15 @@
 ---
 name: core-web-vitals
-description: Optimize Core Web Vitals (LCP, INP, CLS) for better page experience using field and lab evidence. Use when asked to "improve Core Web Vitals", "fix LCP", "reduce CLS", "optimize INP", "page experience optimization", or "fix layout shifts". Also use for "medir las métricas web principales, saltos de diseño y respuesta a interacciones".
+description: Optimize Core Web Vitals (LCP, INP, CLS) for better page experience using field and lab evidence. Use when asked to "improve Core Web Vitals", "fix LCP", "reduce CLS", "optimize INP", "page experience optimization", or "fix layout shifts". Diagnose layout shifts and interaction latency. Recognize equivalent requests in other languages.
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Core Web Vitals optimization
 
-Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
+Answer in the user's language. For each check, report the scope, evidence, impact, next step and retest result. Use `pass`, `fail`, `no-data` or `not-applicable`. Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Targeted optimization for the three Core Web Vitals using field data to identify user impact and browser traces to diagnose causes.
 

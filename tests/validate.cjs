@@ -27,6 +27,12 @@ const links = file => {
   }
   return count;
 };
+assert.ok(read('AGENTS.md').trim(), 'AGENTS.md must contain the shared instructions');
+assert.equal(read('CLAUDE.md').trim(), '@AGENTS.md',
+  'Keep CLAUDE.md as a single import. Edit AGENTS.md to change the instructions.');
+const guides = ['AGENTS.md','README.md','CHANGELOG.md',
+  ...fs.readdirSync('docs').filter(f=>f.endsWith('.md')).map(f=>path.join('docs',f))];
+const guideLinks = guides.reduce((count,file)=>count+links(file),0);
 let total = 0;
 for (const name of names) {
   const dir = path.join('skills',name);
@@ -39,4 +45,4 @@ for (const name of names) {
     total+=links(path.join(dir,entry));
   }
 }
-console.log(names.length+' skills, '+total+' local references and version '+version+' verified.');
+console.log(names.length+' skills, '+total+' skill links, '+guideLinks+' guide links, the Claude import and version '+version+' verified.');

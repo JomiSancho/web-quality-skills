@@ -1,6 +1,6 @@
 {
   "name": "web-quality-skills",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Measurement-first Agent Skills for Lighthouse, Chrome DevTools, Core Web Vitals, WCAG 2.2, SEO, and agentic browsing.",
   "author": {
     "name": "JomiSancho",
@@ -12,7 +12,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Web Quality Skills · JomiSancho",
-    "shortDescription": "Auditoría web con pruebas de rendimiento, accesibilidad, SEO y buenas prácticas.",
+    "shortDescription": "Check performance, accessibility, SEO and web development best practices.",
     "longDescription": "Measurement-first workflows for auditing and improving performance, Core Web Vitals, WCAG 2.2 accessibility, SEO, browser best practices, and agentic browsing.",
     "developerName": "JomiSancho",
     "category": "Productivity",
@@ -22,9 +22,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Audita la calidad web de esta página.",
-      "Revisa accesibilidad y navegación por teclado.",
-      "Compara rendimiento y Core Web Vitals."
+      "Audit the quality of this page.",
+      "Review accessibility and keyboard navigation.",
+      "Compare performance and Core Web Vitals."
     ]
   }
 }

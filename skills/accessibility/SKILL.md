@@ -1,15 +1,15 @@
 ---
 name: accessibility
-description: Audit and improve web accessibility following WCAG 2.2 guidelines. Use when asked to "improve accessibility", "a11y audit", "WCAG compliance", "screen reader support", "keyboard navigation", or "make accessible". Also use for "auditar accesibilidad, contraste, teclado o formularios".
+description: Audit and improve web accessibility following WCAG 2.2 guidelines. Use when asked to "improve accessibility", "a11y audit", "WCAG compliance", "screen reader support", "keyboard navigation", or "make accessible". Check text contrast, keyboard interactions and form errors. Recognize equivalent requests in other languages.
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Accessibility (a11y)
 
-Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
+Answer in the user's language. For each check, report the scope, evidence, impact, next step and retest result. Use `pass`, `fail`, `no-data` or `not-applicable`. Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Comprehensive accessibility guidelines based on WCAG 2.2 and Lighthouse accessibility audits. Goal: make content usable by everyone, including people with disabilities.
 

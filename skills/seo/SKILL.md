@@ -1,15 +1,15 @@
 ---
 name: seo
-description: Optimize for search engine visibility and ranking. Use when asked to "improve SEO", "optimize for search", "fix meta tags", "add structured data", "sitemap optimization", or "search engine optimization". Also use for "revisar SEO técnico, indexación, paginación o datos estructurados".
+description: Optimize for search engine visibility and ranking. Use when asked to "improve SEO", "optimize for search", "fix meta tags", "add structured data", "sitemap optimization", or "search engine optimization". Review technical SEO, indexing, pagination and structured data. Recognize equivalent requests in other languages.
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # SEO optimization
 
-Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
+Answer in the user's language. For each check, report the scope, evidence, impact, next step and retest result. Use `pass`, `fail`, `no-data` or `not-applicable`. Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Search engine optimization based on Lighthouse SEO audits and Google Search guidelines. Focus on technical SEO, on-page optimization, and structured data.
 
@@ -83,7 +83,7 @@ A robots.txt block may prevent discovery of [noindex](https://developers.google.
 
 ### WordPress pilot
 
-Compare a published post, a category and page 2. Check the theme's internal links, canonical from HTML or HTTP, status after redirects and chosen permalink format. Inspect sitemap index and child maps for published canonical posts and exclude drafts, previews and private posts. Compare theme and plugin JSON-LD by entity, type and `@id`, including `@graph`. Investigate duplicate owners before disabling either. Validate semantics and feature support separately. Keep content strategy and Search Console changes in a dedicated SEO workflow such as SEO con Criterio when available.
+Compare a published post, a category and page 2. Check the theme's internal links, canonical from HTML or HTTP, status after redirects and chosen permalink format. Inspect sitemap index and child maps for published canonical posts and exclude drafts, previews and private posts. Compare theme and plugin JSON-LD by entity, type and `@id`, including `@graph`. Investigate duplicate owners before disabling either. Validate semantics and feature support separately. Keep content strategy and Search Console changes in a dedicated SEO workflow.
 
 ### XML sitemap
 

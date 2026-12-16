@@ -1,222 +1,80 @@
-# AGENTS.md
+# Web Quality Skills contributor instructions
 
-This file provides guidance to AI coding agents (Claude Code, Cursor, Copilot, etc.) when working with code in this repository.
+This file is the single source of repository instructions for coding agents. Edit it when a rule changes. If a tool needs a separate entry point, have that file load these instructions. Keep `CLAUDE.md` limited to the `@AGENTS.md` import. Use a regular file so the import also works on Windows checkouts without symlink support.
 
-## Project overview
+## Language and scope
 
-Web Quality Skills is a measurement-first collection of Agent Skills for Google Lighthouse, Chrome DevTools, Core Web Vitals, accessibility, SEO, best practices, and agentic browsing. Skills follow the [Agent Skills specification](https://agentskills.io/specification).
+- Write repository content in English. This includes documentation, skill metadata, prompts, examples, code comments, generated reports, release notes, commits and pull requests.
+- In conversation, respond in the user's preferred language. Keep skill names, command names and machine-readable status values stable.
+- Keep shared contributor rules here. Each `skills/<name>/SKILL.md` contains the instructions for that specific skill. Keep installation steps in `docs/` and detailed technical guidance in the relevant skill's `references/` directory.
 
-### Live audit routing
+## Locate the relevant skill
 
-- Prefer capabilities over provider-specific tool names. Record a browser performance trace and analyze focused insights; with Chrome DevTools MCP, use `performance_start_trace` and `performance_analyze_insight`.
-- Run live Lighthouse audits for Accessibility, SEO, Best Practices, and Agentic Browsing; with Chrome DevTools MCP, use `lighthouse_audit`. It intentionally excludes performance.
-- Read `skills/performance/references/MEASUREMENT.md` for field/lab fallbacks, CrUX scope, and repeatable comparisons.
-- Treat a single trace or `PerformanceObserver` result as a lab observation, not real-user data. When no page can run, label performance findings as source hypotheses.
+The [skill index](README.md#available-skills) lists the available skills and example requests. Check the corresponding `description` in the skill's YAML frontmatter for its activation phrases.
 
-## Directory structure
+| Task | Entry point |
+| --- | --- |
+| Review overall quality and compare revisions | [web-quality-audit](skills/web-quality-audit/SKILL.md) |
+| Measure loading and runtime performance | [performance](skills/performance/SKILL.md) |
+| Diagnose LCP, INP and CLS | [core-web-vitals](skills/core-web-vitals/SKILL.md) |
+| Review WCAG, keyboard and screen reader behavior | [accessibility](skills/accessibility/SKILL.md) |
+| Check crawlability, indexing and structured data | [seo](skills/seo/SKILL.md) |
+| Check security, compatibility and code quality | [best-practices](skills/best-practices/SKILL.md) |
 
-```
-web-quality-skills/
-├── README.md                    # Project documentation
-├── AGENTS.md                    # This file
-├── LICENSE                      # MIT License
-└── skills/
-    ├── web-quality-audit/       # Comprehensive audit skill
-    │   ├── SKILL.md
-    │   ├── scripts/
-    │   └── references/
-    ├── performance/             # Performance optimization
-    │   ├── SKILL.md
-    │   ├── scripts/
-    │   └── references/
-    ├── accessibility/           # Accessibility guidelines
-    │   ├── SKILL.md
-    │   ├── scripts/
-    │   └── references/
-    ├── seo/                     # SEO best practices
-    │   ├── SKILL.md
-    │   ├── scripts/
-    │   └── references/
-    ├── best-practices/          # General best practices
-    │   ├── SKILL.md
-    │   ├── scripts/
-    │   └── references/
-    └── core-web-vitals/         # CWV-specific optimization
-        ├── SKILL.md
-        ├── scripts/
-        └── references/
-```
+## Gather evidence
 
-## Skill format
+1. Read the [measurement workflow](skills/performance/references/MEASUREMENT.md) for field data, CrUX scope, lab comparisons and fallbacks. When a page cannot run, label source findings as hypotheses and explain how to verify them.
+2. Diagnose performance with a browser trace. In Chrome DevTools MCP, use `performance_start_trace` followed by `performance_analyze_insight`. Keep any accompanying CrUX data separate from individual trace observations.
+3. Use `lighthouse_audit` for Accessibility, SEO, Best Practices and Agentic Browsing. The Chrome DevTools MCP tool excludes performance. Use equivalent capabilities when working with other tools.
+4. Apply the [Core Web Vitals thresholds](README.md#thresholds-reference) to field data at the 75th percentile. A single trace or `PerformanceObserver` observation cannot establish real-user performance.
+5. Preserve project-specific budgets. The README lists [starting budgets](README.md#starting-performance-budget-recommendations) and [example Lighthouse targets](README.md#example-automated-audit-guardrails). Compare scores under matching conditions and include manual checks. Scores alone cannot establish accessibility, security, rankings or user experience.
 
-### SKILL.md structure
+Prioritize issues by impact. Address critical security issues and complete failures first, followed by failing Core Web Vitals and major accessibility barriers. Then consider other performance and SEO improvements before cosmetic changes.
 
-```markdown
+## Add or update a skill
+
+1. Create a kebab-case directory under `skills/`. Use the exact uppercase filename `SKILL.md`. Add `scripts/`, `references/` or `assets/` only when needed.
+2. Include YAML frontmatter following the [Agent Skills specification](https://agentskills.io/specification). Match the name to the directory. Use a specific description with example requests and preserve existing trigger phrases.
+3. Keep the main instructions under 500 lines. Describe the workflow, give practical examples and link to focused references. Each reference should stand on its own, cite authoritative sources and stay under 200 lines where practical. Use uppercase reference filenames such as `LCP.md`.
+4. For a new skill, update the README index, the entry points above and the expected skill lists in tests. For releases, keep skill metadata, plugin manifests and package versions in sync. Document intentional behavior changes in the commit and [changelog](CHANGELOG.md).
+
+Example frontmatter for a new skill follows. Use the actual release version when publishing.
+
+```yaml
 ---
-name: skill-name
-description: One sentence describing when to use this skill. Include trigger phrases.
+name: example-skill
+description: Review example pages. Use when asked to "check an example page".
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "1.0"
+  version: "1.0.0"
 ---
-
-# Skill title
-
-Brief description of what the skill does.
-
-## How it works
-
-Numbered steps explaining the process.
-
-## Guidelines
-
-Categorized rules with clear formatting.
-
-## Examples
-
-Practical code examples with before/after.
-
-## References
-
-Links to additional documentation files.
 ```
 
-### Naming conventions
+## Write examples and scripts
 
-- **Skill directory:** kebab-case (e.g., `core-web-vitals`, `best-practices`)
-- **SKILL.md:** Always uppercase, exact filename
-- **Scripts:** kebab-case.sh (e.g., `analyze-performance.sh`)
-- **References:** UPPERCASE.md (e.g., `LCP.md`, `WCAG.md`)
+- Explain the problem and show a working fix. Give specific values and units when relevant. Use tables to distinguish thresholds and make boundary values unambiguous.
+- Show standard HTML, CSS and JavaScript first. Put framework-specific notes in separate sections. Keep the core workflow usable without a particular framework.
+- For example, an image without dimensions may cause a layout shift. Show how to reserve space using its intrinsic dimensions, or use CSS `aspect-ratio` where appropriate.
 
-### Content guidelines
-
-1. **Keep SKILL.md under 500 lines** — use `references/` for detailed material
-2. **Write specific descriptions** — include trigger phrases for skill activation
-3. **Use progressive disclosure** — main instructions in SKILL.md, details in references
-4. **Prefer scripts for automation** — script output doesn't consume context
-5. **Include practical examples** — real code patterns, not just theory
-
-## Writing guidelines
-
-### For guidelines
-
-Each guideline should follow this pattern:
-
-```markdown
-* **Guideline title.** Concise explanation of what to do. Include specific values or thresholds when applicable.
-```
-
-Example:
-```markdown
-* **Images have dimensions.** Set explicit `width` and `height` attributes on `<img>` to prevent layout shifts. Use CSS `aspect-ratio` as a fallback.
-```
-
-### For code examples
-
-Always show the problem and solution:
-
-```markdown
-**Bad:**
 ```html
-<img src="hero.jpg">
+<!-- Before -->
+<img src="lake.jpg" alt="Mountains reflected in a lake">
+
+<!-- After -->
+<img src="lake.jpg" width="1200" height="600" alt="Mountains reflected in a lake">
 ```
 
-**Good:**
-```html
-<img src="hero.jpg" width="1200" height="600" alt="Hero image" loading="lazy">
-```
-```
+Use kebab-case filenames for scripts. Document dependencies and favor repeatable checks. Command-line analyzers should return JSON on stdout, write progress to stderr and exit with an error on execution failure. Clean up temporary files even on failure. For Bash, start with `#!/bin/bash` and `set -e` and use an exit trap for temporary files.
 
-### For thresholds
+## Verify the change
 
-Use tables for clarity:
+Follow the [testing guide](docs/testing.md) for setup, browser tests, Codex discovery and sample prompts. Reading the skills requires only their Markdown files. The test suite also needs Node.js, Python and a browser. Use the versions and installation commands in the guide.
 
-```markdown
-| Metric | Good | Needs improvement | Poor |
-|--------|------|-------------------|------|
-| LCP | ≤ 2.5s | 2.5s – 4.0s | > 4.0s |
-```
-
-## Script requirements
-
-Scripts in `scripts/` should:
-
-1. Use `#!/bin/bash` shebang
-2. Use `set -e` for fail-fast behavior
-3. Write status messages to stderr: `echo "Message" >&2`
-4. Write machine-readable output (JSON) to stdout
-5. Include cleanup traps for temp files
-6. Be self-contained or clearly document dependencies
-
-Example:
-```bash
-#!/bin/bash
-set -e
-
-cleanup() {
-  rm -f "$TEMP_FILE"
-}
-trap cleanup EXIT
-
-TEMP_FILE=$(mktemp)
-
-echo "Analyzing..." >&2
-# ... analysis logic ...
-
-echo '{"score": 85, "issues": []}'
-```
-
-## Reference material
-
-Reference files in `references/` should:
-
-1. Focus on a single topic
-2. Be loadable independently
-3. Include practical examples
-4. Link back to authoritative sources
-
-Keep individual reference files under 200 lines when possible.
-
-## Testing skills
-
-Before submitting a skill:
-
-1. Verify YAML frontmatter is valid
-2. Check that description includes activation triggers
-3. Test that examples actually work
-4. Ensure all referenced files exist
-5. Validate against the [Agent Skills specification](https://agentskills.io/specification)
-
-Run every skill validator with failure propagation:
+- Run `npm run validate` and `npm test`. Check YAML, activation phrases, local links, examples and any changed scripts. Review Markdown formatting with the project's available linter.
+- To run the format validator directly, use the loop below. Stop on the first failure.
+- Before a release, install the candidate in a clean profile outside the checkout and run `node tests/codex.cjs`. Verify all six skills load once and match the checkout. Repeat the relevant pilot journeys.
 
 ```bash
 for skill in skills/*/; do npx skills-ref validate "$skill" || exit 1; done
 ```
-
-## Priority rules
-
-When reviewing code, prioritize by impact:
-
-1. **Critical** — Security vulnerabilities, complete failures
-2. **High** — Core Web Vitals failures, major accessibility barriers
-3. **Medium** — Performance opportunities, SEO improvements
-4. **Low** — Code style, minor optimizations
-
-## Framework agnosticism
-
-Skills must work across frameworks. When providing examples:
-
-- Show vanilla HTML/CSS/JS first
-- Add framework-specific notes in separate sections
-- Never require a specific framework
-- Use standard web APIs when possible
-
-## Updating skills
-
-When updating existing skills:
-
-1. Maintain backward compatibility in descriptions
-2. Update version in frontmatter metadata
-3. Document intentional behavior changes in the commit message and `CHANGELOG.md`
-4. Keep existing trigger phrases working

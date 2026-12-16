@@ -1,8 +1,10 @@
 # Web Quality Skills
 
-**Fork de [Addy Osmani](https://github.com/addyosmani/web-quality-skills) mantenido por JomiSancho.** Seis habilidades para Codex con instalación en Windows, auditoría de archivos y DOM, pruebas de navegador y ejemplos para Laravel y WordPress. [Instalación](docs/codex-setup.md) · [Pruebas en español](docs/pruebas.md) · [Cambios y créditos](CHANGELOG.md)
+This fork of [Addy Osmani's Web Quality Skills](https://github.com/addyosmani/web-quality-skills) adds Windows support for Codex, source and DOM checks, browser regression tests, and sample Laravel and WordPress audits. JomiSancho maintains this fork.
 
-Usa un único método de instalación. El plugin conserva el identificador original para evitar duplicados. Si ya tienes la edición original, revisa su procedencia antes de cambiar de marketplace.
+[Install in Codex](docs/codex-setup.md) · [Run the tests](docs/testing.md) · [Review changes and credits](CHANGELOG.md)
+
+Choose one installation method. This fork uses the same plugin identifier as the upstream project. Check your current marketplace source before switching to avoid duplicate installations.
 
 An (unofficial) measurement-first collection of [Agent Skills](https://agentskills.io/) for optimizing web projects with [Google Lighthouse](https://developer.chrome.com/docs/lighthouse/overview/), Chrome DevTools for agents, Core Web Vitals, WCAG, and search guidance.
 
@@ -221,7 +223,7 @@ Modern web development standards and security practices.
 
 | Metric | Good | Needs improvement | Poor |
 |--------|------|-------------------|------|
-| LCP | ≤ 2.5s | 2.5s – 4.0s | > 4.0s |
+| LCP | ≤ 2.5s | > 2.5s to ≤ 4.0s | > 4.0s |
 | INP | ≤ 200ms | > 200ms to ≤ 500ms | > 500ms |
 | CLS | ≤ 0.1 | > 0.1 to ≤ 0.25 | > 0.25 |
 
@@ -263,13 +265,7 @@ These skills are framework-agnostic, but some common patterns:
 
 ## Contributing
 
-Contributions welcome! Please follow the [Agent Skills specification](https://agentskills.io/specification).
-
-1. Fork the repository
-2. Create your skill in `skills/{skill-name}/SKILL.md`
-3. Keep SKILL.md under 500 lines (use `references/` for details)
-4. Include practical examples and patterns
-5. Submit a pull request
+See the [shared contributor instructions](AGENTS.md) and [testing guide](docs/testing.md) before submitting a pull request.
 
 ## Resources
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.1
+
+- Use English throughout the README, test guide, audit workflow, skill descriptions, status definitions and Codex interface. Move the test guide to [docs/testing.md](docs/testing.md).
+- Keep all six skill identifiers and the original English trigger phrases. Users can still request audits in their preferred language.
+- Centralize contributor instructions in [AGENTS.md](AGENTS.md). Claude Code imports the same file. Validation checks the import and links in the repository guides.
+- Clarify the lower bound of the LCP improvement range in the README. The audit checks and thresholds are unchanged.
+
 ## 2.1.0 · JomiSancho fork
 
 Based on [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills/commit/afa8da942115f2961fdbfa80807ea0b232ff6c00), under the original MIT license.
@@ -10,7 +17,7 @@ Based on [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quali
 - Updated technical SEO, pagination, sitemap, FAQ and private page guidance. Added WordPress and Laravel pilot workflows.
 - Limited service worker storage to explicitly public immutable assets. Separated collection consent and route templates from measurements.
 - Aligned inclusive field p75 thresholds and updated LCP candidates, Next.js advice and conditions for speculative loading.
-- Added [release checks](docs/pruebas.md), including Codex discovery and cross-browser-size comparison.
+- Added [release checks](docs/testing.md), including Codex discovery and cross-browser-size comparison.
 
 ## 2.0.1
 

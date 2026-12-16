@@ -1,15 +1,15 @@
 ---
 name: web-quality-audit
-description: Run an evidence-led web quality audit covering performance, accessibility, SEO, best practices, and agentic browsing. Use when asked to "audit my site", "review web quality", "run lighthouse audit", "check page quality", or "optimize my website". Also use for "auditar la calidad web, revisar un sitio o comparar versiones".
+description: Run an evidence-led web quality audit covering performance, accessibility, SEO, best practices, and agentic browsing. Use when asked to "audit my site", "review web quality", "run lighthouse audit", "check page quality", or "optimize my website". Compare site revisions and report evidence for each finding. Recognize equivalent requests in other languages.
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Web quality audit
 
-Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
+Answer in the user's language. For each check, report the scope, evidence, impact, next step and retest result. Use `pass`, `fail`, `no-data` or `not-applicable`. Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Comprehensive quality review that combines live browser evidence with source inspection. Covers Performance, Accessibility, SEO, Best Practices, and Agentic Browsing without treating an aggregate score as proof of quality.
 

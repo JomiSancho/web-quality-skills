@@ -1,15 +1,15 @@
 ---
 name: best-practices
-description: Apply modern web development best practices for security, compatibility, and code quality. Use when asked to "apply best practices", "security audit", "modernize code", "code quality review", or "check for vulnerabilities". Also use for "revisar cabeceras HTTP, permisos, dependencias o buenas prácticas web".
+description: Apply modern web development best practices for security, compatibility, and code quality. Use when asked to "apply best practices", "security audit", "modernize code", "code quality review", or "check for vulnerabilities". Review HTTP headers, browser permissions and project dependencies. Recognize equivalent requests in other languages.
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Best practices
 
-Answer in the user's language. For each check give scope, evidence, impact, next action and retest. Use `pass` (cumple), `fail` (falla), `no-data` (sin datos) or `not-applicable` (no aplica). Separate public and private routes. Keep authenticated evidence local and redact identifiers.
+Answer in the user's language. For each check, report the scope, evidence, impact, next step and retest result. Use `pass`, `fail`, `no-data` or `not-applicable`. Separate public and private routes. Keep authenticated evidence local and redact identifiers.
 
 Modern web development standards based on Lighthouse best practices audits. Covers security, browser compatibility, and code quality patterns.
 
