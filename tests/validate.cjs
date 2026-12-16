@@ -30,7 +30,7 @@ const links = file => {
 assert.ok(read('AGENTS.md').trim(), 'AGENTS.md must contain the shared instructions');
 assert.equal(read('CLAUDE.md').trim(), '@AGENTS.md',
   'Keep CLAUDE.md as a single import. Edit AGENTS.md to change the instructions.');
-const guides = ['AGENTS.md','README.md','CHANGELOG.md',
+const guides = ['AGENTS.md','README.md','README.es.md','CHANGELOG.md',
   ...fs.readdirSync('docs').filter(f=>f.endsWith('.md')).map(f=>path.join('docs',f))];
 const guideLinks = guides.reduce((count,file)=>count+links(file),0);
 let total = 0;

@@ -5,6 +5,7 @@ This file is the single source of repository instructions for coding agents. Edi
 ## Language and scope
 
 - Write repository content in English. This includes documentation, skill metadata, prompts, examples, code comments, generated reports, release notes, commits and pull requests.
+- The Spanish README and its translation catalog are the exception. Keep `README.md` authoritative. Update `docs/i18n/readme.es.json` in the same change, run `npm run readme:sync` and review the generated `README.es.md`. Follow the [translation checks](docs/testing.md#keep-the-readmes-in-sync).
 - In conversation, respond in the user's preferred language. Keep skill names, command names and machine-readable status values stable.
 - Keep shared contributor rules here. Each `skills/<name>/SKILL.md` contains the instructions for that specific skill. Keep installation steps in `docs/` and detailed technical guidance in the relevant skill's `references/` directory.
 

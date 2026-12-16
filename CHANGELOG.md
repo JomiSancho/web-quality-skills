@@ -2,6 +2,12 @@
 
 Dates use YYYY-MM-DD. Fork entries use the Git tag date. The upstream history below identifies the source and date of each entry.
 
+## Unreleased
+
+### Added
+
+- Added a [Spanish README](README.es.md) generated from the English guide and a reviewed translation catalog. Local checks and a GitHub Actions workflow detect stale translations and changes to shared commands, links and thresholds.
+
 ## [2.1.1](https://github.com/JomiSancho/web-quality-skills/tree/v2.1.1) - 2026-12-16
 
 This patch gives coding agents one set of contributor instructions and makes the fork easier to review in English.

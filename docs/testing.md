@@ -16,6 +16,17 @@ If `python` is unavailable on your PATH, set `WQS_PYTHON` to the full path of a 
 
 The validator checks skill metadata, version consistency, local links and the Claude import of the [shared instructions](../AGENTS.md). The regression suite starts a temporary loopback server and exercises HTML parsing, browser behavior, accessibility, caching and measurement rules.
 
+## Keep the READMEs in sync
+
+Edit [README.md](../README.md) first. Use one paragraph, heading, list item or table row per line. Label command blocks with `bash` or `text`. Leave example prompts in untagged fences for translation.
+
+1. Run `npm run readme:check`. For new or changed prose, copy the reported English key into `docs/i18n/readme.es.json` and supply the Spanish value. Remove unused keys.
+2. Keep the numbered placeholders in their original order. They carry inline code, link destinations, skill links and numbers from English. Preserve the heading level, list marker and table columns.
+3. Run `npm run readme:sync` to regenerate [README.es.md](../README.es.md). Review both versions for equivalent meaning and commit them together with the catalog.
+4. Run `npm run readme:check` and `node --test tests/readme.test.cjs`. These checks use only Node.js. The full `npm run validate` also checks local links in both files.
+
+The README workflow runs on pull requests and pushes to `main`. It detects outdated output, missing translations and changes to protected values. Reviewers still need to check the accuracy of the Spanish prose.
+
 ## Check what Codex actually loads
 
 Use a fresh profile outside the checkout. Run this PowerShell example from the repository root in a separate terminal. Close that terminal when finished to discard the environment override.

@@ -1,5 +1,7 @@
 # Web Quality Skills
 
+**English** · [Español](README.es.md)
+
 This fork of [Addy Osmani's Web Quality Skills](https://github.com/addyosmani/web-quality-skills) adds Windows support for Codex, source and DOM checks, browser regression tests, and sample Laravel and WordPress audits. JomiSancho maintains this fork.
 
 [Install in Codex](docs/codex-setup.md) · [Run the tests](docs/testing.md) · [Review changes and credits](CHANGELOG.md)
@@ -57,7 +59,7 @@ npx skills add JomiSancho/web-quality-skills
 
 or
 
-```
+```bash
 npx add-skill JomiSancho/web-quality-skills
 ```
 
@@ -89,10 +91,7 @@ codex plugin add web-quality-skills@web-quality-skills
 
 The first command registers the Git marketplace; the second installs and enables the plugin.
 
-Once installed, invoke a namespaced skill with `$` (for example,
-`$web-quality-skills:performance`) or use `/skills` to select one. See
-[docs/codex-setup.md](docs/codex-setup.md) for local installation and
-troubleshooting.
+Once installed, invoke a namespaced skill with `$` (for example, `$web-quality-skills:performance`) or use `/skills` to select one. See [the Codex guide](docs/codex-setup.md) for local installation and troubleshooting.
 
 #### Gemini CLI
 
