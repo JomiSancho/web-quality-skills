@@ -78,3 +78,9 @@ Follow the [testing guide](docs/testing.md) for setup, browser tests, Codex disc
 ```bash
 for skill in skills/*/; do npx skills-ref validate "$skill" || exit 1; done
 ```
+
+## Prepare release notes
+
+For each fork release, date its [changelog](CHANGELOG.md) entry with the tag date in YYYY-MM-DD format. Group user-facing changes under the relevant headings, such as Added, Changed, Fixed, Removed, Security and privacy, or Compatibility. Credit upstream contributors and distinguish proposed patches from published releases.
+
+When publication is authorized, use the matching entry as the GitHub Release body. Link to the existing tag, check the rendered links, and verify that the latest stable version is marked as latest. Preserve published tags when correcting notes.
