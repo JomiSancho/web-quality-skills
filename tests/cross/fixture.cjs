@@ -113,11 +113,13 @@ async function start(){
       case '/asset-test':return send('text/html','<!doctype html><title>Asset test</title>');
       case '/sample':
         res.setHeader('Set-Cookie','session=fixture; Path=/');
-        return send('text/html',rum);
+        return send('text/html',rum.replace('const collector = null;',
+          "const collector = 'http://localhost:"+server.address().port+"/rum';"));
       case '/rum':
         if(req.method!=='POST'){res.writeHead(405);res.end();break}
         for await(const part of req)void part;
-        received.push({cookie:!!req.headers.cookie,referrer:!!req.headers.referer});
+        res.setHeader('Access-Control-Allow-Origin','http://127.0.0.1:'+server.address().port);
+        received.push({cookie:!!req.headers.cookie,referrer:!!req.headers.referer,host:req.headers.host});
         res.writeHead(204);res.end();
         break;
       case '/task':

@@ -225,11 +225,12 @@ test('Inclusive p75 and unknown measurements',()=>{
 });
 
 test('RUM uses allowlisted templates, no referrer and consent',()=>{
-  const src = read('performance/references/RUM.md').split('```javascript')[1].split('```')[0].replace(/^import .*$/m,'');
+  const src = read('performance/references/RUM.md').split('```javascript')[1].split('```')[0].replace(/^import .*$/m,'')
+    .replace('const collector = null;', "const collector = 'https://metrics.example.net/rum';");
   for(const [route,allow] of [['campaign',true],['campaign',false],['unknown',true]]){
     const events=[];
     const observe = cb=>cb({name:'LCP',value:100,id:'sensitive'});
-    vm.runInNewContext(src,{window:{APP_ROUTE_NAME:route,rumAllowed:()=>allow},onCLS:observe,onLCP:observe,onINP:observe,
+    vm.runInNewContext(src,{URL,location:{hostname:'app.example.org'},window:{APP_ROUTE_NAME:route,rumAllowed:()=>allow},onCLS:observe,onLCP:observe,onINP:observe,
       fetch:async(_,init)=>events.push(init)});
     assert.equal(events.length,allow && route==='campaign'?3:0);
     for(const ev of events){

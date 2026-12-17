@@ -67,7 +67,16 @@ async function run(){
       if(!tab && !describe)await host.action('arm-'+key);
       const capture=apple && focus==='password'?fieldSpeech().catch(e=>({error:e})):null;
       if(capture)await delay(400);
-      if(describe)await reader.perform(reader.keyboardCommands.describeItemWithKeyboardFocus,{capture:false,timeout:15000});
+      if(describe){
+        // Safari's autofill menu can intercept the description command.
+        await reader.press('Escape',{capture:false});
+        await delay(700);
+        await reader.perform(reader.commanderCommands.DESCRIBE_ITEM_WITH_KEYBOARD_FOCUS,{capture:false});
+        await delay(800);
+        await reader.perform(reader.commanderCommands.DESCRIBE_ITEM_IN_VOICEOVER_CURSOR,{capture:false});
+        const label=await reader.itemText();
+        console.log('VoiceOver item contains Password',/\bpassword\b/i.test(label));
+      }
       else await reader.press(tab?'Tab':'F2',{capture:!apple,timeout:15000});
       const messages=[];
       if(capture){

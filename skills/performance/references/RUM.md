@@ -10,9 +10,28 @@ Prefer the `web-vitals` library over hand-written `PerformanceObserver` code. It
 
 ## Minimal collection pattern
 
+Leave collection disabled until an approved first-party collector is available. Replace `null` at build time with its fixed HTTPS URL on a dedicated cookie-free host. Check the [cookie domain scope](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies) of every parent domain. A different port or a sibling under a shared session cookie is insufficient. Never derive the destination from the address bar, a user field or a metric.
+
+Keep [credential omission](https://developer.mozilla.org/en-US/docs/Web/API/Request/credentials) and referrer suppression. One Windows WebKit test sent a same-host cookie even with omission requested. Verify headers at the receiver with a synthetic session. Configure [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) for the application origin and allow only the approved destination in `connect-src`. Never set cookies there. Reject credential-bearing reports before logging or storing them.
+
 ```javascript
 import {onCLS, onINP, onLCP} from 'web-vitals';
 
+const collector = null; // Set a fixed, reviewed HTTPS URL at build time.
+function acceptsCollector(value) {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    const loopback = ['localhost', '127.0.0.1', '[::1]'];
+    const local = url.protocol === 'http:' && loopback.includes(url.hostname)
+      && loopback.includes(location.hostname);
+    return (url.protocol === 'https:' || local) && url.hostname !== location.hostname
+      && !url.username && !url.password && !url.search && !url.hash;
+  } catch {
+    return false;
+  }
+}
+const configured = acceptsCollector(collector);
 // App-owned route names mapped to constant templates. Skip unknown routes.
 const routes = new Map([
   ['catalog', '/catalog'],
@@ -20,19 +39,19 @@ const routes = new Map([
 ]);
 const route = routes.get(window.APP_ROUTE_NAME);
 function sendToRum({name, value, rating, navigationType}) {
-  if (!route || window.rumAllowed?.() !== true) return;
+  if (!configured || !route || window.rumAllowed?.() !== true) return;
   const body = JSON.stringify({
     name, value, rating, navigationType, route,
     release: window.APP_RELEASE // public build label only
   });
-  fetch('/rum', {
+  fetch(collector, {
     method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
     redirect: 'error', body, keepalive: true
   }).catch(() => {}); // telemetry must not break the journey
 }
 
 // Register only after the application's collection decision.
-if (route && window.rumAllowed?.() === true) {
+if (configured && route && window.rumAllowed?.() === true) {
   onCLS(sendToRum);
   onINP(sendToRum);
   onLCP(sendToRum);

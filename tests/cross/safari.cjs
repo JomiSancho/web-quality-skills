@@ -51,6 +51,12 @@ async function run(){
     });
     await open('/');
     await check('Accessible names and structure',async()=>assert.deepEqual(await scan(),[]));
+    await check('Password is visibly labelled and supports autofill',async()=>{
+      const field=await js(`const input=document.getElementById('password');
+        return [input.labels.length,input.labels[0].innerText,input.labels[0].offsetHeight>0,
+          input.type,input.autocomplete];`);
+      assert.deepEqual(field,[1,'Password',true,'password','current-password']);
+    });
     await check('Repeated status updates and urgent alert',async()=>{
       await js('wqsActions.start()');
       for(const key of ['save','save','urgent']){
@@ -75,6 +81,11 @@ async function run(){
       await js('wqsActions.remaining()');
       assert.deepEqual((await state()).invalid,['name']);
       assert.equal((await state()).focus,'name');
+    });
+    await check('Corrected alerts clear before the dialog opens', async()=>{
+      await js('wqsActions.resolved()');
+      const s=await state();
+      assert.deepEqual([s.invalid,s.summary,s.urgent,s.polite],[[],'','','']);
     });
     await check('Dialog, Escape and focus restoration',async()=>{
       await click('#open');
@@ -102,6 +113,7 @@ async function run(){
         console.log('RUM',key,JSON.stringify(host.received[index]));
       }
       assert.deepEqual(host.received.map(x=>x.cookie),[true,false,false,false]);
+      assert.deepEqual(host.received.map(x=>x.host.split(':')[0]),['127.0.0.1','127.0.0.1','localhost','localhost']);
       assert.ok(host.received.every(x=>!x.referrer));
     });
     await check('Service worker recovers after 404 and caches only 200',async()=>{

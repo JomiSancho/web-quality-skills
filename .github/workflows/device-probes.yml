@@ -48,7 +48,7 @@ jobs:
         run: node tests/cross/readers.cjs
 
   portability:
-    name: Regression suite on ${{ matrix.engine }}
+    name: Regression suite on ${{ matrix.engine }} (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -56,6 +56,7 @@ jobs:
         include:
           - { engine: firefox, os: ubuntu-latest }
           - { engine: webkit, os: macos-15 }
+          - { engine: webkit, os: windows-latest }
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0

@@ -34,8 +34,13 @@ tabs.forEach((tab, index) => {
     nextTab.tabIndex = 0;
     nextTab.focus();
   });
-  tab.addEventListener('click', () => {
-    if (document.activeElement !== tab) tab.focus();
+  tab.addEventListener('click', async () => {
+    if (document.activeElement !== tab) {
+      // Separate focus from selection when the browser did not focus on press.
+      tab.focus();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (document.activeElement !== tab) return;
+    }
     if (tab.getAttribute('aria-selected') === 'true') return;
     for (const item of tabs) {
       const selected = item === tab;
@@ -82,6 +87,8 @@ function showNotification(message, type = 'polite') {
     if (region.textContent === message) {
       region.textContent = '';
       await new Promise(resolve => setTimeout(resolve, 350));
+    } else {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
     if (queues.get(region) !== queue) return;
     region.textContent = message;
