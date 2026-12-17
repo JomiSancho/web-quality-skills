@@ -38,6 +38,11 @@ function client() {
   });
   const clickSave = ()=>showNotification('Changes saved');
   const urgent = ()=>showNotification('Network unavailable','assertive');
+  // Diagnostic comparator only. Keep the published helper and DOM node intact.
+  const delayedRepeat = text=>new Promise(resolve=>{
+    $('polite-announcer').textContent='';
+    setTimeout(()=>{ $('polite-announcer').textContent=text; resolve() },350);
+  });
   $('save').onclick = clickSave;
   $('alert-button').onclick = urgent;
   $('contact').addEventListener('submit',e=>e.preventDefault());
@@ -46,17 +51,23 @@ function client() {
     marker:()=>{ $('probe-marker').textContent='Capture checkpoint' },
     reset:()=>{ $('probe-marker').textContent='Second checkpoint' },
     different:()=>showNotification('Draft stored'),
-    pause:()=>new Promise(resolve=>{
-      // Experimental control only. Keep the published helper and DOM node intact.
-      $('polite-announcer').textContent='';
-      setTimeout(()=>{ $('polite-announcer').textContent='Draft stored'; resolve() },350);
-    }),
+    pause:()=>delayedRepeat('Draft stored'),
+    checkpoint:()=>{ $('probe-marker').textContent='Timing checkpoint' },
+    delayedSave:()=>delayedRepeat('Changes saved'),
     revisit:()=>{ $('probe-marker').textContent='Final checkpoint' },
     again:()=>showNotification('Changes saved'),
     anchor:()=>$('open').focus(),
     tabs:()=>$('tab-1').focus(), reviews:()=>$('tab-2').click(),
     errors:()=>$('contact').requestSubmit(),
     remaining:()=>{ $('email').value='example@example.org'; $('contact').requestSubmit() },
+    resolved:()=>{
+      $('name').value='Sample';
+      $('contact').requestSubmit();
+      $('assertive-announcer').textContent='';
+      if($('error-summary').textContent)throw Error('The previous form alert is still present');
+      $('open').focus();
+      $('open').click();
+    },
     password:()=>$('password').focus(),
     open:()=>{ $('open').focus(); $('open').click() },
     close:()=>$('cancel').click(), state:()=>{}

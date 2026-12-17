@@ -1,12 +1,33 @@
 'use strict';
 // Run only on a fresh hosted desktop. Never log the desktop or unrelated messages.
-const {execFileSync} = require('node:child_process');
+const {execFileSync,execFile} = require('node:child_process');
+const runFile = require('node:util').promisify(execFile);
 const {setTimeout: delay} = require('node:timers/promises');
 const {start}=require('./fixture.cjs');
 const {nvda,voiceOver}=require('@guidepup/guidepup');
 const apple=process.platform==='darwin';
 const reader=apple?voiceOver:nvda;
 const failures=[];
+// Autofill help can replace a short field label before the key command returns.
+// Collect distinct phrases starting before the key on this isolated test Mac.
+async function fieldSpeech(){
+  const source = `
+    set changes to ""
+    tell application "VoiceOver"
+      set priorText to content of last phrase
+      repeat 150 times
+        delay 0.04
+        set nextText to content of last phrase
+        if nextText is not priorText and nextText is not "" then
+          set changes to changes & nextText & linefeed
+        end if
+        set priorText to nextText
+      end repeat
+    end tell
+    return changes`;
+  const {stdout}=await runFile('/usr/bin/osascript',['-e',source],{timeout:20000});
+  return stdout.trim().split(/\r?\n/).filter(Boolean);
+}
 async function run(){
   if(process.env.GITHUB_ACTIONS!=='true'||process.env.RUNNER_ENVIRONMENT!=='github-hosted')
     throw Error('Requires an isolated hosted runner');
@@ -43,9 +64,15 @@ async function run(){
       await reader.clearSpokenPhraseLog();
       const before=apple?lastPhrase():'';
       if(!tab)await host.action('arm-'+key);
+      const capture=apple && focus==='password'?fieldSpeech().catch(e=>({error:e})):null;
+      if(capture)await delay(400);
       await reader.press(tab?'Tab':'F2',{capture:!apple,timeout:15000});
       const messages=[];
-      if(apple){
+      if(capture){
+        const result=await capture;
+        if(result.error)throw result.error;
+        messages.push(...result);
+      }else if(apple){
         const limit=Date.now()+6500;
         let last=before;
         do {
@@ -79,6 +106,8 @@ async function run(){
       await check('again','save',/changes saved/i,true);
       await check('revisit','save',/final checkpoint/i,true);
       await check('save','save',/changes saved/i,true);
+      await check('checkpoint','save',/timing checkpoint/i,true);
+      await check('delayedSave','save',/changes saved/i,true);
     }
     await check('urgent','save',/network unavailable/i);
     await check('tabs','tab-1',/description/i);
@@ -87,6 +116,10 @@ async function run(){
     await check('remaining','name',/name/i);
     await check('open','cancel',/cancel/i);
     await check('close','open',/edit details/i);
+    if(!apple){
+      await check('resolved','cancel',/cancel/i,true);
+      await check('close','open',/edit details/i,true);
+    }
     await check('password','password',/password/i);
     if(apple){
       await check('anchor','open',/edit details/i,true);
