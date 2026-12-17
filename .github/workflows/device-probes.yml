@@ -40,6 +40,33 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - if: matrix.test != 'safari'
         working-directory: tests/cross
-        run: npx --no-install guidepup setup --ci
+        run: |
+          npx --no-install guidepup setup --ci
+          npx --no-install guidepup install
       - if: matrix.test != 'safari'
         run: node tests/cross/readers.cjs
+
+  portability:
+    name: Regression suite on ${{ matrix.engine }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: firefox, os: ubuntu-latest }
+          - { engine: webkit, os: macos-15 }
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm test
+        env:
+          NODE_OPTIONS: --require=./tests/cross/engine.cjs
+          WQS_TEST_ENGINE: ${{ matrix.engine }}

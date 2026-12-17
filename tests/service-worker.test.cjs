@@ -56,7 +56,10 @@ for (const [status, policy] of [
       const loaded = page.waitForResponse(origin + asset);
       await page.goto(origin + '/load');
       const response = await loaded;
-      assert.ok(response.fromServiceWorker());
+      // A WebKit response can omit interception metadata. Verify active control,
+      // actual Cache Storage entries and server hit counts on every engine.
+      assert.equal(await page.evaluate(()=>!!navigator.serviceWorker.controller),true);
+      if (browser.browserType().name()!=='webkit') assert.ok(response.fromServiceWorker());
       statuses.push(response.status());
       // The worker can finish writing after the page loads.
       if (i === 1) {

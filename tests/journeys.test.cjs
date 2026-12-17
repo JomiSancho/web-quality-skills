@@ -74,11 +74,20 @@ test('Laravel fixture distinguishes login, explicit denial, delayed mount and le
 });
 
 test('Configured policy can allow a map without requiring camera access',async t=>{
-  const {visit}=await open(t);
+  const {visit,page}=await open(t);
   const policy={camera:false,microphone:false,geolocation:true};
   const row=await visit('/account',{...account,policy});
-  assert.equal(row.restrictedFeatures,'pass');
-  assert.deepEqual(row.permissions.geolocation,{expected:true,observed:true,status:'pass'});
+  assert.equal(row.permissionsHeader,true);
+  const supported=await page.evaluate(()=>!!(document.permissionsPolicy||document.featurePolicy));
+  if (supported) {
+    assert.equal(row.restrictedFeatures,'pass');
+    assert.deepEqual(row.permissions.geolocation,{expected:true,observed:true,status:'pass'});
+  } else {
+    assert.equal(row.restrictedFeatures,'no-data');
+    for (const [feature,expected] of Object.entries(policy)) {
+      assert.deepEqual(row.permissions[feature],{expected,observed:null,status:'no-data'});
+    }
+  }
   assert.equal(permissions({camera:null},{camera:false}).camera.status,'no-data');
   assert.equal(permissions({camera:true},{}).camera.status,'not-applicable');
 });
@@ -144,6 +153,8 @@ test('Compare matching evidence, flag sign-off and reject different contexts',as
   const report=await run(base+'/account','private','account',account);
   assert.equal(report.schemaVersion,2);
   assert.deepEqual(report.rows.map(r=>r.width),[320,390,1280]);
+  // Model a transition from a known value even when this browser lacks policy inspection.
+  report.rows[0].permissions.camera={expected:false,observed:false,status:'pass'};
   const edited=structuredClone(report);
   const row=edited.rows[0];
   row.viewport='fail';
