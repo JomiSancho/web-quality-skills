@@ -16,6 +16,25 @@ If `python` is unavailable on your PATH, set `WQS_PYTHON` to the full path of a 
 
 The validator checks skill metadata, version consistency, local links and the Claude import of the [shared instructions](../AGENTS.md). The regression suite starts a temporary loopback server and exercises HTML parsing, browser behavior, accessibility, caching and measurement rules.
 
+## Browser and screen reader checks
+
+The [device workflow](../.github/workflows/device-probes.yml) runs on pushes to `release/**` and supports manual runs. Use a reviewed release branch and inspect its run before merging. The standard PR checks remain separate. Use only disposable GitHub-hosted machines for the reader jobs because setup changes desktop preferences.
+
+Run the same regression suite with Firefox in a fresh PowerShell session. To check the WebKit port, substitute `webkit` for `firefox` in both commands. The test adapter checks the launched engine, including the audit subprocess. It does not change the installed audit command.
+
+```powershell
+npx playwright install firefox
+$env:NODE_OPTIONS = '--require=./tests/cross/engine.cjs'
+$env:WQS_TEST_ENGINE = 'firefox'
+npm test
+```
+
+- Run SafariDriver separately on macOS. Check the deliberately unlabelled field before the corrected fixture, keyboard and focus transitions, stylesheet application, receiver headers and worker recovery. A WebKit run alone cannot verify Safari.
+- For NVDA on Firefox, inspect the spoken phrase log. Check selected tabs for duplicate output. Correct the form and clear the connection alert before opening the dialog. After closing, check the opener and reject stale alerts.
+- For VoiceOver on Safari, a separate status checkpoint changes the last phrase between saves without moving focus. Confirm a fresh save message after the checkpoint. Tab to the empty password field, dismiss the autofill menu and ask VoiceOver to describe keyboard focus. Keep that evidence separate from speech on entry.
+- These tests compare reader text and focus in English on a controlled page. Record unexpected or missing speech and follow up with a human review for independent navigation and timing. A successful DOM check alone cannot establish what was announced.
+- The monitoring tests use two loopback hostnames. A same-host control must receive a synthetic cookie. Both metric requests to the isolated collector must omit cookies and referrers. The local HTTP exception only applies between loopback hosts. Use a reviewed HTTPS destination outside the application cookie scope in production.
+
 ## Keep the READMEs in sync
 
 Edit [README.md](../README.md) first. Use one paragraph, heading, list item or table row per line. Label command blocks with `bash` or `text`. Leave example prompts in untagged fences for translation.

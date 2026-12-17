@@ -1,0 +1,74 @@
+name: Browser and screen reader probes
+
+on:
+  push:
+    branches: ['release/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probes:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Native Safari, os: macos-15, test: safari }
+          - { name: VoiceOver with Safari, os: macos-15-intel, test: voiceover }
+          - { name: NVDA with Firefox, os: windows-latest, test: nvda }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: matrix.test == 'safari'
+        run: |
+          safaridriver --version
+          sudo safaridriver --enable
+          node tests/cross/safari.cjs
+      - if: matrix.test == 'nvda'
+        run: npx playwright install firefox
+      - if: matrix.test != 'safari'
+        working-directory: tests/cross
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: matrix.test != 'safari'
+        working-directory: tests/cross
+        run: |
+          npx --no-install guidepup setup --ci
+          npx --no-install guidepup install
+      - if: matrix.test != 'safari'
+        run: node tests/cross/readers.cjs
+
+  portability:
+    name: Regression suite on ${{ matrix.engine }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: firefox, os: ubuntu-latest }
+          - { engine: webkit, os: macos-15 }
+          - { engine: webkit, os: windows-latest }
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm test
+        env:
+          NODE_OPTIONS: --require=./tests/cross/engine.cjs
+          WQS_TEST_ENGINE: ${{ matrix.engine }}

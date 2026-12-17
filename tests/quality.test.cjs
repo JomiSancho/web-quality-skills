@@ -115,19 +115,26 @@ test('Native modal, disabled actions, keyboard, fallback and return',async t=>{
   const page = await pageFor(t);
   await page.setContent(sample+pattern('Modal focus trap'));
   const focus = () => page.evaluate(()=>document.activeElement.id);
+  const returned = () => page.waitForFunction(()=>!document.querySelector('dialog').open &&
+    document.activeElement.id==='open',null,{timeout:2000});
   await page.click('#open');
   assert.equal(await focus(),'cancel');
   for(const [key,id] of [['Tab','finish'],['Shift+Tab','cancel'],['Escape','open']]){
-    await page.keyboard.press(key);
+    // On a default macOS desktop, Option-Tab includes buttons.
+    const allControls=process.platform==='darwin' && browser.browserType().name()==='webkit';
+    await page.keyboard.press(allControls && key.includes('Tab')?'Alt+'+key:key);
+    if(key==='Escape')await returned();
     assert.equal(await focus(),id);
   }
   await page.click('#open');
   await page.click('#finish');
+  await returned();
   assert.equal(await focus(),'open');
   await page.evaluate(()=>document.querySelectorAll('dialog button').forEach(b=>b.disabled=true));
   await page.click('#open');
   assert.equal(await focus(),'heading');
   await page.keyboard.press('Escape');
+  await returned();
   assert.equal(await focus(),'open');
 });
 
@@ -145,17 +152,22 @@ test('Submit errors clear when corrected',async t=>{
   }
 });
 
-test('Policy header, scope, pagination, missing field data and comparison', async()=>{
+test('Policy header, scope, pagination, missing field data and comparison', async t=>{
+  const page=await pageFor(t);
+  await page.goto(url);
+  const supported=await page.evaluate(()=>!!(document.permissionsPolicy||document.featurePolicy));
   const policy={camera:false,microphone:false,geolocation:false};
   const a = await run(url,'private','account',{screen:'account',state:'authorized',policy});
   const b = await run(url+'/page/2/','public','category',{policy});
   for (const row of a.rows) {
-    assert.equal(row.restrictedFeatures,'fail');
+    assert.equal(row.permissionsHeader,false);
+    assert.equal(row.restrictedFeatures,supported?'fail':'no-data');
     assert.equal(row.seo,'not-applicable');
     assert.equal(row.field.combined,'no-data');
   }
   for(const row of b.rows){
-    assert.equal(row.restrictedFeatures,'pass');
+    assert.equal(row.permissionsHeader,true);
+    assert.equal(row.restrictedFeatures,supported?'pass':'no-data');
     assert.equal(row.seo.selfCanonical,true);
   }
   assert.throws(()=>compare(a,b));
@@ -213,11 +225,12 @@ test('Inclusive p75 and unknown measurements',()=>{
 });
 
 test('RUM uses allowlisted templates, no referrer and consent',()=>{
-  const src = read('performance/references/RUM.md').split('```javascript')[1].split('```')[0].replace(/^import .*$/m,'');
+  const src = read('performance/references/RUM.md').split('```javascript')[1].split('```')[0].replace(/^import .*$/m,'')
+    .replace('const collector = null;', "const collector = 'https://metrics.example.net/rum';");
   for(const [route,allow] of [['campaign',true],['campaign',false],['unknown',true]]){
     const events=[];
     const observe = cb=>cb({name:'LCP',value:100,id:'sensitive'});
-    vm.runInNewContext(src,{window:{APP_ROUTE_NAME:route,rumAllowed:()=>allow},onCLS:observe,onLCP:observe,onINP:observe,
+    vm.runInNewContext(src,{URL,location:{hostname:'app.example.org'},window:{APP_ROUTE_NAME:route,rumAllowed:()=>allow},onCLS:observe,onLCP:observe,onINP:observe,
       fetch:async(_,init)=>events.push(init)});
     assert.equal(events.length,allow && route==='campaign'?3:0);
     for(const ev of events){

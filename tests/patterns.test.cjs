@@ -58,6 +58,21 @@ test('Two invalid fields, summary, focus transfer and recovery',async t=>{
   }
 });
 
+test('Corrected fields clear only their own stale feedback before the next submit',async t=>{
+  const page=await open(t,code(patterns,'Error handling'));
+  await page.click('#contact button');
+  await page.fill('#email','invalid');
+  assert.equal(await page.textContent('#error-summary'),'Check Email, Name.');
+  await page.fill('#email','valid@example.org');
+  assert.equal(await page.textContent('#email-error'),'');
+  assert.equal(await page.textContent('#error-summary'),'Check Name.');
+  assert.equal(await page.getAttribute('#name','aria-invalid'),'true');
+  await page.fill('#name','Example');
+  assert.equal(await page.textContent('#error-summary'),'');
+  assert.equal(await page.locator('[aria-invalid=true]').count(),0);
+  assert.equal(await focus(page),'name');
+});
+
 test('Repeated live updates and urgent alert preserve focus',async t=>{
   const page=await open(t,'<button id="save">Save</button>'+code(widgets,'Live regions and notifications')+
     '<script>'+code(widgets,'Live regions and notifications','javascript')+'</script>');
@@ -78,6 +93,42 @@ test('Repeated live updates and urgent alert preserve focus',async t=>{
   assert.equal(await focus(page),'save');
 });
 
+function notificationPage(t) {
+  return open(t,code(widgets,'Live regions and notifications')+
+    '<script>'+code(widgets,'Live regions and notifications','javascript')+'</script>');
+}
+test('An urgent message can interrupt a pending polite repeat without reordering it',async t=>{
+  const page=await notificationPage(t);
+  const events=await page.evaluate(async()=>{
+    const seen=[];
+    new MutationObserver(records=>{
+      for (const {addedNodes} of records)for(const node of addedNodes)seen.push(node.textContent);
+    }).observe(document.body,{subtree:true,childList:true});
+    await showNotification('Saved');
+    const repeat=showNotification('Saved');
+    const next=showNotification('Next');
+    await showNotification('Offline','assertive');
+    await Promise.all([repeat,next]);
+    return seen;
+  });
+  assert.deepEqual(events,['Saved','Offline','Saved','Next']);
+});
+
+test('Clearing a region cancels old repeats without wiping a newer message',async t=>{
+  const page=await notificationPage(t);
+  const result=await page.evaluate(async()=>{
+    await showNotification('Offline','assertive');
+    const repeat=showNotification('Offline','assertive');
+    const pending=showNotification('Old','assertive');
+    await Promise.resolve();
+    const empty=document.getElementById('assertive-announcer').textContent;
+    clearNotification('assertive');
+    await Promise.all([repeat,pending,showNotification('Current','assertive')]);
+    return [empty,document.getElementById('assertive-announcer').textContent];
+  });
+  assert.deepEqual(result,['','Current']);
+});
+
 test('Manual tabs wrap, select, expose one panel and leave via Tab',async t=>{
   const page=await open(t,code(widgets,'ARIA tabs'));
   await page.focus('#tab-1');
@@ -96,8 +147,39 @@ test('Manual tabs wrap, select, expose one panel and leave via Tab',async t=>{
   await page.keyboard.press('Shift+Tab');
   assert.equal(await focus(page),'tab-1');
   await page.click('#tab-2');
+  await page.waitForSelector('#tab-2[aria-selected=true]');
+  await page.waitForFunction(()=>document.activeElement.id==='tab-2');
   await page.keyboard.press('Tab');
   assert.equal(await focus(page),'panel-2');
+});
+
+test('Reactivating a selected tab does not repeat the selection event',async t=>{
+  const page=await open(t,code(widgets,'ARIA tabs'));
+  await page.focus('#tab-1');
+  await page.evaluate(()=>{
+    window.changes=[];
+    new MutationObserver(records=>changes.push(...records.map(r=>r.target.id)))
+      .observe(document.body,{subtree:true,attributeFilter:['aria-selected']});
+  });
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await page.evaluate(()=>changes),['tab-1','tab-2']);
+  assert.equal(await focus(page),'tab-2');
+});
+
+test('A pending tab focus change never reclaims focus from the next control',async t=>{
+  const page=await open(t,code(widgets,'ARIA tabs')+'<button id="outside">Continue</button>');
+  await page.focus('#tab-1');
+  await page.evaluate(async()=>{
+    document.getElementById('tab-2').click();
+    document.getElementById('outside').focus();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  });
+  assert.equal(await focus(page),'outside');
+  assert.equal(await page.getAttribute('#tab-2','aria-selected'),'true');
+  assert.equal(await page.getAttribute('#tab-2','tabindex'),'0');
 });
 
 test('Authentication includes a visible password label and accepts paste',async t=>{

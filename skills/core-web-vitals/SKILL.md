@@ -4,7 +4,7 @@ description: Optimize Core Web Vitals (LCP, INP, CLS) for better page experience
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # Core Web Vitals optimization
