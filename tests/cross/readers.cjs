@@ -33,7 +33,8 @@ async function run(){
     const lastPhrase=()=>execFileSync('/usr/bin/osascript',
       ['-e','tell application "VoiceOver" to return content of last phrase'],
       {encoding:'utf8',timeout:6000}).trim();
-    async function check(key,focus,expected){
+    async function check(key,focus,expected,control=false,tab=false){
+      if(apple)await delay(1450);
       const initial=await host.action('state');
       if(!initial.front && apple){
         execFileSync('open',['-a','Safari']);
@@ -41,8 +42,8 @@ async function run(){
       }
       await reader.clearSpokenPhraseLog();
       const before=apple?lastPhrase():'';
-      await host.action('arm-'+key);
-      await reader.press('F2',{capture:!apple,timeout:15000});
+      if(!tab)await host.action('arm-'+key);
+      await reader.press(tab?'Tab':'F2',{capture:!apple,timeout:15000});
       const messages=[];
       if(apple){
         const limit=Date.now()+6500;
@@ -57,12 +58,13 @@ async function run(){
       }else messages.push(...await reader.spokenPhraseLog());
       await delay(450);
       const state=await host.action('state');
+      // The fixture uses an empty password field. No credentials are entered.
       const phrases=messages.filter(p=>
-        /save|checkpoint|unavailable|description|reviews|email|name|password|edit details|cancel|tab|invalid|alert|account settings/i.test(p));
+        /save|checkpoint|draft|secure|protected|text field|blank|unavailable|description|reviews|email|name|password|edit details|cancel|tab|invalid|alert|account settings/i.test(p));
       const matched=expected.test(phrases.join(' '));
-      const ok=matched && state.triggered===key && state.focus===focus && state.visible==='visible' && state.front;
-      console.log(JSON.stringify({key,triggered:state.triggered,focus:state.focus,front:state.front,visible:state.visible,phrases,ok}));
-      if(!ok)failures.push(key);
+      const ok=matched && (tab||state.triggered===key) && state.focus===focus && state.visible==='visible' && state.front;
+      console.log(JSON.stringify({key,control,changedPhrases:messages.length,triggered:state.triggered,focus:state.focus,front:state.front,visible:state.visible,phrases,ok}));
+      if(!ok && !control)failures.push(key);
     }
     await check('start','save',/save changes/i);
     await check('save','save',/changes saved/i);
@@ -70,6 +72,14 @@ async function run(){
     // production live region or moving focus between identical notifications.
     if(apple)await check('marker','save',/capture checkpoint/i);
     await check('save','save',/changes saved/i);
+    if(apple){
+      await check('different','save',/draft stored/i,true);
+      await check('reset','save',/second checkpoint/i,true);
+      await check('pause','save',/draft stored/i,true);
+      await check('again','save',/changes saved/i,true);
+      await check('revisit','save',/final checkpoint/i,true);
+      await check('save','save',/changes saved/i,true);
+    }
     await check('urgent','save',/network unavailable/i);
     await check('tabs','tab-1',/description/i);
     await check('reviews','tab-2',/reviews/i);
@@ -78,6 +88,10 @@ async function run(){
     await check('open','cancel',/cancel/i);
     await check('close','open',/edit details/i);
     await check('password','password',/password/i);
+    if(apple){
+      await check('anchor','open',/edit details/i,true);
+      await check('password-via-tab','password',/password/i,true,true);
+    }
     if(failures.length)throw Error('Missing focus or reader evidence for '+failures.join(', '));
     console.log('Passed all 11 reader observations');
   }finally{

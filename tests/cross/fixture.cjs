@@ -44,6 +44,16 @@ function client() {
   const actions = {
     start:()=>$('save').focus(), save:clickSave, urgent,
     marker:()=>{ $('probe-marker').textContent='Capture checkpoint' },
+    reset:()=>{ $('probe-marker').textContent='Second checkpoint' },
+    different:()=>showNotification('Draft stored'),
+    pause:()=>new Promise(resolve=>{
+      // Experimental control only. Keep the published helper and DOM node intact.
+      $('polite-announcer').textContent='';
+      setTimeout(()=>{ $('polite-announcer').textContent='Draft stored'; resolve() },350);
+    }),
+    revisit:()=>{ $('probe-marker').textContent='Final checkpoint' },
+    again:()=>showNotification('Changes saved'),
+    anchor:()=>$('open').focus(),
     tabs:()=>$('tab-1').focus(), reviews:()=>$('tab-2').click(),
     errors:()=>$('contact').requestSubmit(),
     remaining:()=>{ $('email').value='example@example.org'; $('contact').requestSubmit() },
