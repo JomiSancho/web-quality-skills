@@ -2,6 +2,28 @@
 
 Dates use YYYY-MM-DD. Fork entries use the Git tag date. The upstream history below identifies the source and date of each entry.
 
+## [2.2.1](https://github.com/JomiSancho/web-quality-skills/tree/v2.2.1) - 2026-12-17
+
+### Fixed
+
+- Repeated status messages now leave the live region empty briefly before restoring the same text. Urgent notices use a separate queue. Clearing a notice cancels pending repeats.
+- Correcting a field removes its stale error and updates the form summary. The tab example avoids redundant selection events and checks for intervening focus changes.
+- The accessibility guide explains how to verify both the name and the secure state of a password field when an autofill menu is present.
+
+### Privacy
+
+- The monitoring example now starts disabled. Configure a reviewed, cookie-free HTTPS collector on a separate host before use. The example still checks consent before registration and delivery, omits credentials and suppresses referrers.
+
+### Added
+
+- Added release checks with native Safari, Firefox, WebKit on Windows and macOS, NVDA with Firefox and VoiceOver with Safari. The screen reader jobs check actual output from synthetic pages in isolated machines.
+- Added regression coverage for repeated and cancelled announcements, alert cleanup, tab selection, and cookie isolation with a positive control.
+
+### Compatibility
+
+- Browser checks distinguish unavailable Permissions Policy inspection from a missing response header. WebKit service worker tests verify the controller, response codes, cache contents and network counts when interception metadata is unavailable.
+- The extra browser launchers are confined to tests. The distributed audit command still uses Chromium.
+
 ## [2.2.0](https://github.com/JomiSancho/web-quality-skills/tree/v2.2.0) - 2026-12-17
 
 The six skills now distinguish the requested screen from the response that loaded and report gaps in the evidence used to verify a fix.

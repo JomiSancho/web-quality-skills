@@ -169,6 +169,19 @@ test('Reactivating a selected tab does not repeat the selection event',async t=>
   assert.equal(await focus(page),'tab-2');
 });
 
+test('A pending tab focus change never reclaims focus from the next control',async t=>{
+  const page=await open(t,code(widgets,'ARIA tabs')+'<button id="outside">Continue</button>');
+  await page.focus('#tab-1');
+  await page.evaluate(async()=>{
+    document.getElementById('tab-2').click();
+    document.getElementById('outside').focus();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  });
+  assert.equal(await focus(page),'outside');
+  assert.equal(await page.getAttribute('#tab-2','aria-selected'),'true');
+  assert.equal(await page.getAttribute('#tab-2','tabindex'),'0');
+});
+
 test('Authentication includes a visible password label and accepts paste',async t=>{
   const page=await open(t,code(a11y,'Accessible authentication'));
   const axe=await new Axe({page}).withRules(['label']).analyze();

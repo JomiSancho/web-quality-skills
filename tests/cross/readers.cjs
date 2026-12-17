@@ -103,7 +103,8 @@ async function run(){
         /save|checkpoint|draft|secure|protected|text field|blank|unavailable|description|reviews|email|name|password|edit details|cancel|tab|invalid|alert|account settings/i.test(p));
       const speech=phrases.join(' ');
       const matched=expected.test(speech) && !forbidden?.test(speech);
-      const ok=matched && (tab||describe||state.triggered===key) && state.focus===focus && state.visible==='visible' && state.front;
+      const selected=key!=='reviews' || (state.selected===focus && state.panels.join()==='panel-2');
+      const ok=matched && selected && (tab||describe||state.triggered===key) && state.focus===focus && state.visible==='visible' && state.front;
       console.log(JSON.stringify({key,changedPhrases:messages.length,triggered:state.triggered,focus:state.focus,front:state.front,visible:state.visible,phrases,ok}));
       count++;
       if(!ok)failures.push(key);
@@ -116,7 +117,7 @@ async function run(){
     await check('save','save',/changes saved/i);
     await check('urgent','save',/network unavailable/i);
     await check('tabs','tab-1',/description/i);
-    await check('reviews','tab-2',/reviews/i,{forbidden:/reviews[^.]*selected.*reviews[^.]*selected/i});
+    await check('reviews','tab-2',/reviews[^.]*selected/i,{forbidden:/reviews[^.]*selected.*reviews[^.]*selected/i});
     await check('errors','email',/email/i);
     await check('remaining','name',/name/i);
     const resolved=await host.action('resolved');
