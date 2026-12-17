@@ -56,6 +56,8 @@ Use the type that matches the page's visible content and current search-feature 
 
 ## Product
 
+This fictional page displays the offer below. Match the price, currency and availability to visible, current information from the product catalog. Include ratings only when supported by eligible, visible review data. See [Google's product documentation](https://developers.google.com/search/docs/appearance/structured-data/product).
+
 ```html
 <script type="application/ld+json">
 {
@@ -74,11 +76,6 @@ Use the type that matches the page's visible content and current search-feature 
     "priceCurrency": "USD",
     "availability": "https://schema.org/InStock",
     "url": "https://example.com/products/blue-widget"
-  },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "reviewCount": "1250"
   }
 }
 </script>

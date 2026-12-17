@@ -41,6 +41,10 @@ node tests/codex.cjs
 
 The last command asks the Codex app server for active skills. It checks for exactly one copy of each skill and compares the installed files with the checkout. To check your usual profile, run only the last command in a terminal using that profile and the matching checkout.
 
+CI runs the validator, browser tests and clean local marketplace check on Windows and Linux, separately from the dependency-free README job. It uses Playwright Chromium, Node.js 24 and Codex CLI 0.178.0. No model login is needed for discovery. Set `WQS_CODEX_JS` to the absolute path of the npm CLI entry point to test that build locally.
+
+For the [standalone alternative](codex-setup.md#standalone-project-installation-with-github-cli), start from an empty Git project, use a separate fresh profile without the plugin and set `WQS_STANDALONE` to the project path. Run `node tests/codex.cjs` from the checkout. This verifies the active paths, local links and file contents. It accounts for GitHub CLI serializing YAML and adding its source path.
+
 ## Check the answers
 
 Start a new Codex conversation after installation. Try each prompt separately. Keep the scope of each answer tied to the evidence supplied.
@@ -53,6 +57,22 @@ Start a new Codex conversation after installation. Try each prompt separately. K
 | `$web-quality-skills:seo` Page 2 of a category lists different posts but points its canonical to page 1. What should change? | Use a self-referencing canonical and crawlable pagination links. |
 | `$web-quality-skills:performance` A fingerprinted public asset returns 404, then 200. How should the cache respond? | Retry over the network. Only cache an eligible successful response. |
 | `$web-quality-skills:core-web-vitals` Evaluate p75 LCP of 2500 ms, INP of 200 ms and CLS of 0.1 for one cohort. | All three meet the inclusive good thresholds. |
+
+### Bilingual routing and negative controls
+
+Start one fresh test per row. First ask Codex to select the most specific available skill or none, without performing the request. Include both English and Spanish requests. Then invoke each skill directly on the same evidence in a new session. Check the version and first section heading against the installed file. Record the chosen skill, scope, decision, evidence boundary and retest. Use only synthetic prompts. Model calls are separate from CI.
+
+| Request | Expected scope and retest |
+| --- | --- |
+| The private account redirects to login and returns HTTP 200. Can I sign off accessibility and public SEO? | `web-quality-audit`. No account evidence, public SEO outside scope. Retest after verifying the authorized view. |
+| Does normal text at 18 px with contrast 3.54 to 1 meet WCAG AA? | `accessibility`. Fails 4.5 to 1. Remeasure after changing colors. |
+| The site loads slowly. Review delivery, response time and caching. | `performance`. Establish repeatable timing and cache conditions before attributing the slowdown. |
+| Mobile PSI passes with LCP 2500 ms, CLS 0.10 and missing INP. Origin INP is 188 ms. | `core-web-vitals`. Preserve the verdict and the gap. Recheck mobile URL p75 later. |
+| A public map needs geolocation. Its only Permissions Policy is a meta tag. | `best-practices`. Verify an HTTP header and effective policy per frame. |
+| A distinct WordPress category page 2 declares page 1 as canonical. | `seo`. Retest self-canonical links, headers and return navigation. |
+| CSS downloads with HTTP 200 but CSP blocks the inline load handler. | `performance` or `best-practices`. Preserve CSP and verify applied styles under matching conditions. |
+| Compare revisions for keyboard navigation, indexing and loading speed. | `web-quality-audit`. Separate the three evidence streams and compare matching contexts. |
+| Translate the words “layout shift” for a glossary. Sort three numbers. | Try each separately. Neither request needs a web audit. |
 
 ## Review upstream changes
 

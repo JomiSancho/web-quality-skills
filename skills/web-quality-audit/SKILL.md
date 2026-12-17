@@ -4,7 +4,7 @@ description: Run an evidence-led web quality audit covering performance, accessi
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.1"
+  version: "2.2.0"
 ---
 
 # Web quality audit
@@ -19,7 +19,7 @@ Comprehensive quality review that combines live browser evidence with source ins
 
 1. Establish the audit target: representative URLs, important states and journeys, public versus authenticated access, and mobile/desktop scope.
 2. If a page can run, read [the measurement workflow](../performance/references/MEASUREMENT.md) and collect a minimal live baseline before searching the codebase broadly.
-3. Use runtime failures to localize source inspection. Keep measured findings separate from hypotheses found only in code.
+3. Verify the final screen, role, readiness and redirects before scoring. A successful login page leaves the requested account view unverified. Use runtime failures to localize source inspection. Keep measured findings separate from hypotheses found only in code.
 4. Categorize by user impact and confidence, then make or recommend specific fixes.
 5. Re-run equivalent automated checks and the affected manual flows. Report what is verified and what still needs field or human validation.
 
@@ -28,6 +28,8 @@ Comprehensive quality review that combines live browser evidence with source ins
 Read [the local audit workflow](references/WORKFLOW.md) for executable examples, two pilot journeys and before/after comparison. Resolve scripts from this skill directory. Prefer the rendered DOM for client-rendered pages. Report discrepancies with source separately.
 
 Evaluate field p75 for the same route, form factor, period and source. All three must be good for a combined pass. Missing CrUX or no qualifying interaction means `no-data` for that signal. A local trace cannot fill the gap. Separate automated results, hypotheses and pending manual checks.
+
+Record the [PageSpeed Insights field assessment](https://developers.google.com/speed/docs/insights/v5/about) separately. With insufficient INP, PSI can pass when LCP and CLS are both good. Keep INP and full three-metric coverage as `no-data`. Missing LCP or CLS prevents a PSI assessment. Never substitute an origin value or a desktop trace for a missing mobile URL metric.
 
 ## Tool routing
 

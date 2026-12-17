@@ -6,6 +6,8 @@
 
 Este fork de [Web Quality Skills](https://github.com/addyosmani/web-quality-skills), el proyecto de Addy Osmani, añade compatibilidad con Codex en Windows, comprobaciones del código fuente y del DOM, pruebas de regresión en el navegador y ejemplos de auditorías en Laravel y WordPress. El mantenimiento de esta versión corre a cargo de JomiSancho.
 
+El [procedimiento de auditoría local](skills/web-quality-audit/references/WORKFLOW.md) comprueba la pantalla final, las redirecciones y los permisos previstos a 320, 390 y 1280 píxeles CSS. Compara ejecuciones equivalentes y revisa las evidencias que falten antes de dar por resuelto un hallazgo.
+
 [Instalar en Codex](docs/codex-setup.md) · [Ejecutar las pruebas](docs/testing.md) · [Consultar los cambios y los créditos](CHANGELOG.md)
 
 Elige un único método de instalación. Este fork y el proyecto original usan el mismo identificador de plugin. Antes de cambiar de versión, comprueba el origen del catálogo que tienes registrado para evitar instalaciones duplicadas.
@@ -229,6 +231,8 @@ Estándares actuales de desarrollo web y prácticas de seguridad.
 | CLS | ≤ 0.1 | > 0.1 y ≤ 0.25 | > 0.25 |
 
 Las Core Web Vitals se evalúan en el percentil 75 de los datos de campo. Una sola prueba de laboratorio no permite determinar si se cumplen estos umbrales.
+
+Indica por separado la [evaluación de campo de PageSpeed Insights](https://developers.google.com/speed/docs/insights/v5/about). Si falta el INP y tanto el LCP como el CLS son buenos, el proveedor puede dar la evaluación por superada. Mantén el INP y la cobertura completa como `no-data` para ese grupo de visitas.
 
 ### Presupuestos iniciales de rendimiento
 

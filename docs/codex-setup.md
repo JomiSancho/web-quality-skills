@@ -21,6 +21,16 @@ codex plugin marketplace add /path/to/your/clone
 codex plugin add web-quality-skills@web-quality-skills
 ```
 
+## Standalone project installation with GitHub CLI
+
+Use this alternative in a separate project without the marketplace plugin or another copy of these skills. In a clean project with [GitHub CLI](https://cli.github.com/manual/gh_skill_install), point the local source directly at the reviewed checkout's `skills` directory. This avoids collecting unrelated skills from installed dependencies. Keep the six directories together for cross-skill links.
+
+```bash
+gh skill install /path/to/web-quality-skills/skills --from-local --agent codex --scope project --all
+```
+
+Check the six unprefixed names under `.agents/skills` in a new Codex session. GitHub CLI may store the local path in the frontmatter. Review it before sharing project files. This is a local copy with its own update lifecycle. Keep using the marketplace for plugin updates.
+
 ## Usage
 
 After installation, invoke a namespaced skill with `$` (for example,

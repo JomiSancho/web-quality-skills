@@ -86,6 +86,8 @@ Yielding helps only when the UI update can paint before the remaining work. Conf
 
 ## Inspect one browser session
 
+Group event entries for a single visit by nonzero `interactionId`. A pointer and click can belong to one gesture. Use the longest duration in each group and inspect its trace phases. The [diagnostic helper](../scripts/diagnostics.cjs) exposes `interactions(entries)`, sorted longest first. Keep raw target details local. A slowest gesture is a debugging lead. Use [web-vitals](https://github.com/GoogleChrome/web-vitals) for lifecycle and percentile handling.
+
 This observer reports interactions seen in the current page session. It is not field INP.
 
 ```javascript

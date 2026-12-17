@@ -1,10 +1,10 @@
 {
   "name": "web-quality-skills-checks",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node --test tests/*.test.cjs",
+    "test": "node --test --test-concurrency=2 tests/*.test.cjs",
     "validate": "npm run readme:check && node tests/validate.cjs",
     "readme:sync": "node scripts/readme.cjs --write",
     "readme:check": "node scripts/readme.cjs"
@@ -12,6 +12,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
+    "js-yaml": "4.3.3",
     "skills-ref": "0.1.5"
   }
 }

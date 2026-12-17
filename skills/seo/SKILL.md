@@ -4,7 +4,7 @@ description: Optimize for search engine visibility and ranking. Use when asked t
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.1"
+  version: "2.2.0"
 ---
 
 # SEO optimization
@@ -77,13 +77,13 @@ Sitemap: https://example.com/sitemap.xml
 <!-- Google no longer uses rel="prev" / rel="next" (other search engines may) -->
 ```
 
-Check one canonical per document. For [pagination](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading), follow crawlable `<a href>` links to page 2 and back. Verify the final URL and matching canonical for each distinct page.
+Compare the [declared canonical](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) in the HTML head with the HTTP Link header. Ignore body declarations and flag conflicts. A deliberate duplicate may point to a different preferred URL. Record Google's selected canonical separately when available. For [pagination](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading), follow crawlable `<a href>` links to page 2 and back. Verify the final URL and matching canonical for each distinct page.
 
 A robots.txt block may prevent discovery of [noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing). Protect private pages with authorization. Public indexing checks do not apply to private screens.
 
 ### WordPress pilot
 
-Compare a published post, a category and page 2. Check the theme's internal links, canonical from HTML or HTTP, status after redirects and chosen permalink format. Inspect sitemap index and child maps for published canonical posts and exclude drafts, previews and private posts. Compare theme and plugin JSON-LD by entity, type and `@id`, including `@graph`. Investigate duplicate owners before disabling either. Validate semantics and feature support separately. Keep content strategy and Search Console changes in a dedicated SEO workflow.
+Compare a published post, a category and page 2. Check the theme's internal links, canonical from HTML or HTTP, status after redirects and chosen permalink format. Inspect sitemap index and child maps for published canonical posts and exclude drafts, previews and private posts. Compare theme and plugin JSON-LD by entity, type and `@id`, including `@graph` inside arrays. Resolve relative IDs against the document base, keep fragments and compare overlapping properties. Two sources can describe complementary parts of one entity. Investigate duplicate owners before disabling either. Validate semantics and feature support separately. Keep content strategy and Search Console changes in a dedicated SEO workflow.
 
 ### XML sitemap
 
@@ -140,12 +140,7 @@ https://example.com/products/item/category/subcategory/blue-widget-2024-sale-dis
 <img src="http://example.com/image.jpg">
 ```
 
-**Security headers for SEO trust signals:**
-```
-Strict-Transport-Security: max-age=31536000; includeSubDomains
-X-Content-Type-Options: nosniff
-X-Frame-Options: DENY
-```
+Review HTTPS redirects and security headers with the deployment owner. Check subdomain readiness before enabling HSTS across a domain. Header presence alone provides no evidence of a ranking change.
 
 ---
 
@@ -178,7 +173,7 @@ Treat title-link rewriting separately from truncation. Google may build a differ
 <meta name="description" content="">
 
 <!-- ✅ Compelling and unique -->
-<meta name="description" content="Shop premium blue widgets with free shipping. 30-day returns. Rated 4.9/5 by 10,000+ customers. Order today and save 20%.">
+<meta name="description" content="Compare blue widget sizes, materials and fitting instructions to find the model that fits your project.">
 ```
 
 **Meta description guidelines:**
@@ -342,6 +337,8 @@ body {
 ## International SEO
 
 ### Hreflang tags
+
+Check [each locale](https://developers.google.com/search/docs/specialty/international/localized-versions) for absolute self and reciprocal links. Test the final indexable 200 URLs, redirects, HTML robots directives and X-Robots-Tag. Check canonical consistency within each language.
 
 ```html
 <!-- For multi-language sites -->

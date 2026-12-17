@@ -4,6 +4,8 @@
 
 This fork of [Addy Osmani's Web Quality Skills](https://github.com/addyosmani/web-quality-skills) adds Windows support for Codex, source and DOM checks, browser regression tests, and sample Laravel and WordPress audits. JomiSancho maintains this fork.
 
+The [local audit workflow](skills/web-quality-audit/references/WORKFLOW.md) checks the final screen, redirects and expected permissions at 320, 390 and 1280 CSS pixels. Compare matching runs and review missing evidence before closing a finding.
+
 [Install in Codex](docs/codex-setup.md) · [Run the tests](docs/testing.md) · [Review changes and credits](CHANGELOG.md)
 
 Choose one installation method. This fork uses the same plugin identifier as the upstream project. Check your current marketplace source before switching to avoid duplicate installations.
@@ -227,6 +229,8 @@ Modern web development standards and security practices.
 | CLS | ≤ 0.1 | > 0.1 to ≤ 0.25 | > 0.25 |
 
 Field Core Web Vitals are assessed at the 75th percentile; these thresholds are not a claim about a single lab run.
+
+Report the [PageSpeed Insights field assessment](https://developers.google.com/speed/docs/insights/v5/about) separately. If INP is missing and both LCP and CLS are good, the provider can report a pass. Keep INP and full coverage as `no-data` for that cohort.
 
 ### Starting performance budget recommendations
 

@@ -5,11 +5,23 @@ const readline = require('node:readline');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const prefix = 'web-quality-skills:';
+const plugin = 'web-quality-skills:';
+const prefix = process.env.WQS_STANDALONE ? '' : plugin;
+const cwd = process.env.WQS_STANDALONE || process.cwd();
 const names = ['accessibility','best-practices','core-web-vitals','performance','seo','web-quality-audit'];
 const read = f => fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n');
-const c = spawn(process.env.WQS_CODEX || (process.platform==='win32'?'codex.exe':'codex'),
-  ['app-server','--stdio'],{windowsHide:true,stdio:'pipe'});
+function installedText(file) {
+  const text=read(file);
+  if (!process.env.WQS_STANDALONE || path.basename(file)!=='SKILL.md') return text;
+  // GitHub CLI rewrites YAML and records its source directory.
+  const [,header,body]=/^---\n([^]*?)\n---\n\s*([^]*)$/.exec(text);
+  const meta=require('js-yaml').load(header);
+  delete meta.metadata['local-path'];
+  return {meta,body};
+}
+const cli = process.env.WQS_CODEX_JS;
+const command = cli ? process.execPath : process.env.WQS_CODEX || (process.platform==='win32'?'codex.exe':'codex');
+const c = spawn(command,[...(cli?[cli]:[]),'app-server','--stdio'],{windowsHide:true,stdio:'pipe',cwd});
 const send = (method,params,id) => c.stdin.write(JSON.stringify({jsonrpc:'2.0',method,params,id})+'\n');
 const timer = setTimeout(()=>{c.kill();process.exitCode=2},45000);
 let done = false;
@@ -20,18 +32,31 @@ readline.createInterface({input:c.stdout}).on('line',line=>{
   if(error) throw Error(error.message);
   if(id===1){
     send('initialized',{});
-    send('skills/list',{forceReload:true,cwds:[process.cwd()]},2);
+    send('skills/list',{forceReload:true,cwds:[cwd]},2);
   }
   if(id===2) {
     const {skills,errors} = result.data[0];
-    const list = skills.filter(s=>s.enabled && (s.name.startsWith(prefix)||names.includes(s.name)));
+    const list = skills.filter(s=>s.enabled && (s.name.startsWith(plugin)||names.includes(s.name)));
     assert.deepEqual(errors.filter(e=>JSON.stringify(e).includes('web-quality-skills')),[]);
     assert.deepEqual(list.map(s=>s.name).sort(),names.map(n=>prefix+n));
+    if (process.env.WQS_STANDALONE) {
+      const root = path.join(cwd,'.agents','skills');
+      assert.deepEqual(fs.readdirSync(root).sort(),names);
+      for (const skill of list) {
+        assert.equal(fs.realpathSync(skill.path),fs.realpathSync(path.join(root,skill.name,'SKILL.md')));
+      }
+    }
     for (const skill of list) {
       const dir = path.join(__dirname,'../skills',skill.name.slice(prefix.length));
       for (const entry of fs.readdirSync(dir,{recursive:true,withFileTypes:true}).filter(e=>e.isFile())){
         const file = path.join(entry.parentPath,entry.name);
-        assert.equal(read(path.join(path.dirname(skill.path),path.relative(dir,file)))===read(file),true,
+        const active = path.join(path.dirname(skill.path),path.relative(dir,file));
+        if (file.endsWith('.md')) {
+          for (const [,href] of read(active).matchAll(/\[[^\]\n]*\]\(([^)]+)\)/g)) {
+            if (!/^[a-z]+:/i.test(href)) assert.ok(fs.existsSync(path.resolve(path.dirname(active),href.split('#')[0])),href);
+          }
+        }
+        assert.deepEqual(installedText(active),installedText(file),
           'Installed copy differs for '+skill.name+' / '+entry.name);
       }
     }
