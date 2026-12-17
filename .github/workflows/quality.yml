@@ -29,7 +29,10 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm run validate
-      - run: npx playwright install --with-deps --only-shell chromium
+      - if: runner.os == 'Linux'
+        run: npx playwright install --with-deps --only-shell chromium
+      - if: runner.os == 'Windows'
+        run: npx playwright install --only-shell chromium
       - run: npm test
       - name: Check discovery in a clean local marketplace
         shell: pwsh

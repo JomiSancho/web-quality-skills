@@ -56,7 +56,7 @@ async function pageFor(t) {
   const context = await browser.newContext();
   t.after(() => context.close());
   const page = await context.newPage();
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(10000);
   return page;
 }
 function scan(file, exit = 0) {

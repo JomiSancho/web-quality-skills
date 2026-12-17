@@ -35,7 +35,7 @@ async function open(t,html='',options={}){
   const ctx=await browser.newContext(options);
   t.after(()=>ctx.close());
   const page=await ctx.newPage();
-  page.setDefaultTimeout(3000);
+  page.setDefaultTimeout(10000);
   await page.setContent('<!doctype html><html lang="en"><title>Control</title><body>'+html);
   return page;
 }
