@@ -120,7 +120,9 @@ test('Native modal, disabled actions, keyboard, fallback and return',async t=>{
   await page.click('#open');
   assert.equal(await focus(),'cancel');
   for(const [key,id] of [['Tab','finish'],['Shift+Tab','cancel'],['Escape','open']]){
-    await page.keyboard.press(key);
+    // On a default macOS desktop, Option-Tab includes buttons.
+    const allControls=process.platform==='darwin' && browser.browserType().name()==='webkit';
+    await page.keyboard.press(allControls && key.includes('Tab')?'Alt+'+key:key);
     if(key==='Escape')await returned();
     assert.equal(await focus(),id);
   }

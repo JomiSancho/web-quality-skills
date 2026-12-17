@@ -11,7 +11,7 @@ async function run(){
   const failed=[];
   async function wd(route,data,method=data?'POST':'GET'){
     const response=await fetch('http://127.0.0.1:4444'+route,{method,
-      headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(90000)});
     const {value}=await response.json();
     if(!response.ok)throw Error(route+' '+value?.message);
     return value;

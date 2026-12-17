@@ -25,7 +25,9 @@ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8">
 
 function client() {
   const $ = id=>document.getElementById(id);
+  let armed, triggered='';
   const state = ()=>({
+    triggered,
     focus:document.activeElement.id,
     selected:document.querySelector('[aria-selected=true]').id,
     panels:[...document.querySelectorAll('[role=tabpanel]:not([hidden])')].map(e=>e.id),
@@ -56,11 +58,22 @@ function client() {
       .observe(el,{childList:true});
   }
   if(location.pathname!=='/reader') return;
+  // Guidepup captures speech while an input command is running. F2 triggers
+  // a fixture action without replacing any widget keyboard handlers.
+  document.addEventListener('keydown',async event=>{
+    if(event.key!=='F2'||!armed)return;
+    event.preventDefault();
+    const key=armed;
+    armed=null;
+    await actions[key]();
+    triggered=key;
+  });
   async function poll() {
     try {
       const {id,key}=await fetch('/task').then(r=>r.json());
       if(key){
-        await actions[key]();
+        if(key.startsWith('arm-')){armed=key.slice(4);triggered=''}
+        else await actions[key]();
         await fetch('/done',{method:'POST',body:JSON.stringify({id,state:state()})});
       }
     } finally {setTimeout(poll,120)}

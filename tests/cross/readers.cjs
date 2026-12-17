@@ -28,15 +28,27 @@ async function run(){
     await host.action('state');
     console.log('Browser',host.userAgent());
     await delay(3200);
+    let previous;
     async function check(key,focus,expected){
+      // Change the last spoken phrase without changing DOM focus or either live region.
+      if(apple && key==='save' && previous===key){
+        await reader.perform(reader.keyboardCommands.hearItemDescription,{capture:true});
+        const intermediary=await reader.lastSpokenPhrase();
+        const distinct=!!intermediary && !expected.test(intermediary);
+        console.log('Distinct intermediate VoiceOver phrase',distinct);
+        if(!distinct) failures.push('stale-caption-risk');
+      }
+      previous=key;
       await reader.clearSpokenPhraseLog();
-      const state=await host.action(key);
-      await delay(3000);
+      await host.action('arm-'+key);
+      await reader.press('F2',{capture:true,timeout:15000});
+      await delay(400);
+      const state=await host.action('state');
       const phrases=(await reader.spokenPhraseLog()).filter(p=>
         /save|unavailable|description|reviews|email|name|password|edit details|cancel|tab|invalid|alert|account settings/i.test(p));
       const matched=expected.test(phrases.join(' '));
-      const ok=matched && state.focus===focus && state.visible==='visible' && state.front;
-      console.log(JSON.stringify({key,focus:state.focus,front:state.front,visible:state.visible,phrases,ok}));
+      const ok=matched && state.triggered===key && state.focus===focus && state.visible==='visible' && state.front;
+      console.log(JSON.stringify({key,triggered:state.triggered,focus:state.focus,front:state.front,visible:state.visible,phrases,ok}));
       if(!ok)failures.push(key);
     }
     await check('start','save',/save changes/i);
