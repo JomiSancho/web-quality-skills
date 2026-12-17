@@ -34,39 +34,25 @@ function client() {
     panels:[...document.querySelectorAll('[role=tabpanel]:not([hidden])')].map(e=>e.id),
     invalid:[...document.querySelectorAll('[aria-invalid=true]')].map(e=>e.id),
     polite:$('polite-announcer').textContent,urgent:$('assertive-announcer').textContent,
+    summary:$('error-summary').textContent,
     dialog:$('edit').open,visible:document.visibilityState,front:document.hasFocus()
   });
   const clickSave = ()=>showNotification('Changes saved');
   const urgent = ()=>showNotification('Network unavailable','assertive');
-  // Diagnostic comparator only. Keep the published helper and DOM node intact.
-  const delayedRepeat = text=>new Promise(resolve=>{
-    $('polite-announcer').textContent='';
-    setTimeout(()=>{ $('polite-announcer').textContent=text; resolve() },350);
-  });
   $('save').onclick = clickSave;
   $('alert-button').onclick = urgent;
   $('contact').addEventListener('submit',e=>e.preventDefault());
   const actions = {
     start:()=>$('save').focus(), save:clickSave, urgent,
     marker:()=>{ $('probe-marker').textContent='Capture checkpoint' },
-    reset:()=>{ $('probe-marker').textContent='Second checkpoint' },
-    different:()=>showNotification('Draft stored'),
-    pause:()=>delayedRepeat('Draft stored'),
-    checkpoint:()=>{ $('probe-marker').textContent='Timing checkpoint' },
-    delayedSave:()=>delayedRepeat('Changes saved'),
-    revisit:()=>{ $('probe-marker').textContent='Final checkpoint' },
-    again:()=>showNotification('Changes saved'),
-    anchor:()=>$('open').focus(),
     tabs:()=>$('tab-1').focus(), reviews:()=>$('tab-2').click(),
     errors:()=>$('contact').requestSubmit(),
     remaining:()=>{ $('email').value='example@example.org'; $('contact').requestSubmit() },
     resolved:()=>{
       $('name').value='Sample';
-      $('contact').requestSubmit();
-      $('assertive-announcer').textContent='';
-      if($('error-summary').textContent)throw Error('The previous form alert is still present');
-      $('open').focus();
-      $('open').click();
+      $('name').dispatchEvent(new Event('input',{bubbles:true}));
+      clearNotification('assertive');
+      clearNotification();
     },
     password:()=>$('password').focus(),
     open:()=>{ $('open').focus(); $('open').click() },

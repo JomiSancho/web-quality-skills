@@ -1,5 +1,5 @@
 'use strict';
-// A test-only adapter for 2.2.0's Chromium launcher. Leave the distributed skill files intact.
+// Test-only adapter for the Chromium launcher. Leave the distributed skill files intact.
 // NODE_OPTIONS also applies to the child CLI exercised by journeys.test.cjs.
 const pw = require('@playwright/test');
 const engine = process.env.WQS_TEST_ENGINE;

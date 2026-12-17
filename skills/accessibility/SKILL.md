@@ -360,7 +360,7 @@ Login flows must not rely on cognitive function tests (e.g., remembering a passw
 - The test uses object recognition or personal content (AA only; AAA removes this exception)
 
 ```html
-<!-- ✅ Allow paste in password fields -->
+<!-- ✅ Keep the visible label, native secure field and password manager support -->
 <label for="password">Password</label>
 <input type="password" name="password" id="password" autocomplete="current-password">
 
@@ -368,6 +368,8 @@ Login flows must not rely on cognitive function tests (e.g., remembering a passw
 <button type="button">Sign in with passkey</button>
 <button type="button">Email me a login link</button>
 ```
+
+Tab into the empty field and check both its name and secure state. If autofill hints replace a short announcement, ask the reader to describe the focused control and record that separately. A generic secure-field hint alone does not establish that the label was spoken. Keep paste and autofill enabled.
 
 ---
 

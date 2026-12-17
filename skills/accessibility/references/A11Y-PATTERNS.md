@@ -65,7 +65,7 @@ Allows keyboard users to bypass repetitive navigation and jump straight to main 
 
 ## Error handling
 
-Keep a persistent live region and associate each message with its input. Revalidate on each submit and also validate on the server.
+Keep a persistent live region and associate each message with its input. Revalidate on each submit and also validate on the server. Clear resolved messages when the user corrects a field so an unrelated dialog cannot replay a stale alert when it closes.
 
 ```html
 <form id="contact" method="post" novalidate>
@@ -82,6 +82,18 @@ Keep a persistent live region and associate each message with its input. Revalid
 <script>
 const form = document.querySelector('#contact');
 const fields = [...form.querySelectorAll('input[required]')];
+const summary = form.querySelector('#error-summary');
+function describeErrors(invalid) {
+  const labels = invalid.map(field => field.labels[0].textContent);
+  summary.textContent = labels.length ? 'Check ' + labels.join(', ') + '.' : '';
+}
+form.addEventListener('input', ({target}) => {
+  if (!fields.includes(target) || target.getAttribute('aria-invalid') !== 'true') return;
+  if (!target.validity.valid) return;
+  target.setAttribute('aria-invalid', 'false');
+  document.getElementById(target.id + '-error').textContent = '';
+  describeErrors(fields.filter(field => field.getAttribute('aria-invalid') === 'true'));
+});
 form.addEventListener('submit', event => {
   const invalid = fields.filter(field => {
     const bad = !field.validity.valid;
@@ -90,8 +102,7 @@ form.addEventListener('submit', event => {
     document.getElementById(field.id + '-error').textContent = bad ? message : '';
     return bad;
   });
-  const labels = invalid.map(field => field.labels[0].textContent);
-  form.querySelector('#error-summary').textContent = labels.length ? 'Check ' + labels.join(', ') + '.' : '';
+  describeErrors(invalid);
   if (invalid.length) {
     event.preventDefault();
     invalid[0].focus();

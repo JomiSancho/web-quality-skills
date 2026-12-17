@@ -35,13 +35,16 @@ tabs.forEach((tab, index) => {
     nextTab.focus();
   });
   tab.addEventListener('click', () => {
+    if (document.activeElement !== tab) tab.focus();
+    if (tab.getAttribute('aria-selected') === 'true') return;
     for (const item of tabs) {
       const selected = item === tab;
       item.tabIndex = selected ? 0 : -1;
-      item.setAttribute('aria-selected', String(selected));
-      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+      if (item.getAttribute('aria-selected') !== String(selected)) {
+        item.setAttribute('aria-selected', String(selected));
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+      }
     }
-    tab.focus();
   });
 });
 list.addEventListener('focusout', event => {
@@ -61,21 +64,35 @@ Render empty containers before updates. Reserve the alert role for urgent inform
 ```
 
 ```javascript
-const pending = new Map();
+const queues = new WeakMap();
+const announcer = type => document.getElementById(
+  type === 'assertive' ? 'assertive-announcer' : 'polite-announcer'
+);
+function clearNotification(type = 'polite') {
+  const region = announcer(type);
+  queues.delete(region);
+  region.textContent = '';
+}
 function showNotification(message, type = 'polite') {
-  const id = type === 'assertive' ? 'assertive-announcer' : 'polite-announcer';
-  const region = document.getElementById(id);
-  const update = (pending.get(id) || Promise.resolve()).then(() => new Promise(resolve => {
-    region.textContent = '';
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      region.textContent = message;
-      resolve();
-    }));
-  }));
-  pending.set(id, update);
-  return update;
+  const region = announcer(type);
+  const queue = queues.get(region) || { tail: Promise.resolve() };
+  queues.set(region, queue);
+  queue.tail = queue.tail.then(async () => {
+    if (queues.get(region) !== queue) return;
+    if (region.textContent === message) {
+      region.textContent = '';
+      await new Promise(resolve => setTimeout(resolve, 350));
+    }
+    if (queues.get(region) !== queue) return;
+    region.textContent = message;
+    // Let observers see each update before a queued message replaces it.
+    await new Promise(resolve => setTimeout(resolve, 100));
+  });
+  return queue.tail;
 }
 ```
+
+Call `clearNotification('assertive')` when the connection recovers. Keep unresolved errors visible. Clearing a region also cancels its pending repeats. The two queues are independent. The 350 ms empty interval improved identical repeats with VoiceOver in Safari in our test. Both intervals are examples to verify with the target readers. A resolved promise only confirms the DOM work has finished.
 
 Try two successive saves and an urgent error. Verify focus stays on the control. DOM changes cannot prove that a [status message](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) was spoken. Record the browser, assistive technology and words actually heard, including any omissions or repeats. Leave speech as `no-data` until tested.
 
