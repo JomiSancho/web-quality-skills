@@ -28,24 +28,37 @@ async function run(){
     await host.action('state');
     console.log('Browser',host.userAgent());
     await delay(3200);
-    let previous;
+    // VoiceOver's most recent phrase can outlive an action. Read its own
+    // speech history through AppleScript, including changes after the keyup.
+    const lastPhrase=()=>execFileSync('/usr/bin/osascript',
+      ['-e','tell application "VoiceOver" to return content of last phrase'],
+      {encoding:'utf8',timeout:6000}).trim();
     async function check(key,focus,expected){
-      // Change the last spoken phrase without changing DOM focus or either live region.
-      if(apple && key==='save' && previous===key){
-        await reader.perform(reader.keyboardCommands.hearItemDescription,{capture:true});
-        const intermediary=await reader.lastSpokenPhrase();
-        const distinct=!!intermediary && !expected.test(intermediary);
-        console.log('Distinct intermediate VoiceOver phrase',distinct);
-        if(!distinct) failures.push('stale-caption-risk');
+      const initial=await host.action('state');
+      if(!initial.front && apple){
+        execFileSync('open',['-a','Safari']);
+        await delay(1200);
       }
-      previous=key;
       await reader.clearSpokenPhraseLog();
+      const before=apple?lastPhrase():'';
       await host.action('arm-'+key);
-      await reader.press('F2',{capture:true,timeout:15000});
-      await delay(400);
+      await reader.press('F2',{capture:!apple,timeout:15000});
+      const messages=[];
+      if(apple){
+        const limit=Date.now()+6500;
+        let last=before;
+        do {
+          await delay(200);
+          const next=lastPhrase();
+          if(next && next!==last)messages.push(next);
+          last=next;
+          if(messages.some(p=>expected.test(p)))break;
+        } while(Date.now()<limit);
+      }else messages.push(...await reader.spokenPhraseLog());
+      await delay(450);
       const state=await host.action('state');
-      const phrases=(await reader.spokenPhraseLog()).filter(p=>
-        /save|unavailable|description|reviews|email|name|password|edit details|cancel|tab|invalid|alert|account settings/i.test(p));
+      const phrases=messages.filter(p=>
+        /save|checkpoint|unavailable|description|reviews|email|name|password|edit details|cancel|tab|invalid|alert|account settings/i.test(p));
       const matched=expected.test(phrases.join(' '));
       const ok=matched && state.triggered===key && state.focus===focus && state.visible==='visible' && state.front;
       console.log(JSON.stringify({key,triggered:state.triggered,focus:state.focus,front:state.front,visible:state.visible,phrases,ok}));
@@ -53,6 +66,9 @@ async function run(){
     }
     await check('start','save',/save changes/i);
     await check('save','save',/changes saved/i);
+    // A separate control changes the last phrase without touching either
+    // production live region or moving focus between identical notifications.
+    if(apple)await check('marker','save',/capture checkpoint/i);
     await check('save','save',/changes saved/i);
     await check('urgent','save',/network unavailable/i);
     await check('tabs','tab-1',/description/i);

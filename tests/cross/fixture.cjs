@@ -17,6 +17,7 @@ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8">
   <body><main><h1>Account settings</h1>
   <button type="button" id="save">Save changes</button>
   <button type="button" id="alert-button">Check connection</button>
+  <div id="probe-marker" role="status"></div>
   `+code(widgets,'Live regions and notifications')+
   '<script>'+code(widgets,'Live regions and notifications','javascript')+'</script>'+
   code(widgets,'ARIA tabs')+code(patterns,'Error handling')+
@@ -42,6 +43,7 @@ function client() {
   $('contact').addEventListener('submit',e=>e.preventDefault());
   const actions = {
     start:()=>$('save').focus(), save:clickSave, urgent,
+    marker:()=>{ $('probe-marker').textContent='Capture checkpoint' },
     tabs:()=>$('tab-1').focus(), reviews:()=>$('tab-2').click(),
     errors:()=>$('contact').requestSubmit(),
     remaining:()=>{ $('email').value='example@example.org'; $('contact').requestSubmit() },
