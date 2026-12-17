@@ -4,7 +4,7 @@ description: Audit and improve web accessibility following WCAG 2.2 guidelines. 
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # Accessibility (a11y)

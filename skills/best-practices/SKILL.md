@@ -4,7 +4,7 @@ description: Apply modern web development best practices for security, compatibi
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # Best practices

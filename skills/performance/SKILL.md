@@ -4,7 +4,7 @@ description: Optimize web performance for faster loading and better user experie
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # Performance optimization

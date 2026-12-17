@@ -148,6 +148,7 @@ test('Manual tabs wrap, select, expose one panel and leave via Tab',async t=>{
   assert.equal(await focus(page),'tab-1');
   await page.click('#tab-2');
   await page.waitForSelector('#tab-2[aria-selected=true]');
+  await page.waitForFunction(()=>document.activeElement.id==='tab-2');
   await page.keyboard.press('Tab');
   assert.equal(await focus(page),'panel-2');
 });

@@ -68,16 +68,18 @@ async function run(){
       const capture=apple && focus==='password'?fieldSpeech().catch(e=>({error:e})):null;
       if(capture)await delay(400);
       if(describe){
-        // Safari's autofill menu can intercept the description command.
-        await reader.press('Escape',{capture:false});
-        await delay(700);
         await reader.perform(reader.commanderCommands.DESCRIBE_ITEM_WITH_KEYBOARD_FOCUS,{capture:false});
         await delay(800);
         await reader.perform(reader.commanderCommands.DESCRIBE_ITEM_IN_VOICEOVER_CURSOR,{capture:false});
-        const label=await reader.itemText();
-        console.log('VoiceOver item contains Password',/\bpassword\b/i.test(label));
       }
       else await reader.press(tab?'Tab':'F2',{capture:!apple,timeout:15000});
+      if(tab){
+        const afterTab=await host.action('state');
+        if(afterTab.focus!==focus || !afterTab.front)throw Error('Tab did not reach the secure field');
+        await delay(1200);
+        // Dismiss Safari's autofill popup without entering any text or leaving the field.
+        await reader.press('Escape',{capture:false});
+      }
       const messages=[];
       if(capture){
         const result=await capture;
@@ -122,8 +124,8 @@ async function run(){
     await check('open','cancel',/cancel/i);
     await check('close','open',/edit details/i,{forbidden:/network unavailable|check name/i});
     if(apple){
-      await check('password-via-tab','password',/secure text field|password/i,{tab:true});
-      await check('describe-password','password',/\bpassword\b/i,{describe:true});
+      await check('password-tab-and-dismiss-autofill','password',/secure (?:edit text|text field)/i,{tab:true});
+      await check('describe-password','password',/\bpassword secure (?:edit text|text field).*keyboard focus/i,{describe:true});
     }else await check('password','password',/password.*protected/i);
     if(failures.length)throw Error('Missing focus or reader evidence for '+failures.join(', '));
     console.log('Passed all',count,'reader observations');

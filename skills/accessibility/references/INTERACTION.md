@@ -34,14 +34,8 @@ tabs.forEach((tab, index) => {
     nextTab.tabIndex = 0;
     nextTab.focus();
   });
-  tab.addEventListener('click', async () => {
-    if (document.activeElement !== tab) {
-      // Separate focus from selection when the browser did not focus on press.
-      tab.focus();
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      if (document.activeElement !== tab) return;
-    }
-    if (tab.getAttribute('aria-selected') === 'true') return;
+  tab.addEventListener('click', () => {
+    const previous = document.activeElement;
     for (const item of tabs) {
       const selected = item === tab;
       item.tabIndex = selected ? 0 : -1;
@@ -50,6 +44,13 @@ tabs.forEach((tab, index) => {
         document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
       }
     }
+    // Let the selected state settle before announcing a programmatically focused tab.
+    // Never reclaim focus if the user has already moved on.
+    if (previous !== tab) requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (document.activeElement === previous && tab.getAttribute('aria-selected') === 'true') {
+        tab.focus();
+      }
+    }));
   });
 });
 list.addEventListener('focusout', event => {

@@ -4,7 +4,7 @@ description: Optimize for search engine visibility and ranking. Use when asked t
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # SEO optimization

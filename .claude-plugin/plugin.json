@@ -1,7 +1,7 @@
 {
   "name": "web-quality-skills",
   "description": "Measurement-first Agent Skills for Lighthouse, Chrome DevTools, Core Web Vitals, WCAG 2.2, SEO, and agentic browsing.",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "author": {
     "name": "JomiSancho",
     "url": "https://github.com/JomiSancho"
