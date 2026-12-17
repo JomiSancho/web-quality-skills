@@ -92,6 +92,8 @@ Prefer `transform` and `opacity` for visual motion. Animating `height`, `width`,
 
 ## Inspect one browser session
 
+Use `shifts(entries)` from the [diagnostic helper](../scripts/diagnostics.cjs) to find the largest [session window](https://web.dev/articles/cls) within one visit. Exclude recent-input entries. Start a new window at a gap of at least one second or an elapsed five seconds from its first shift. Check the winning interval in a trace. If a banner inserted above a form pushes the form down, inspect the banner insertion and reserve its space. The shifted form may be a symptom. Use [web-vitals](https://github.com/GoogleChrome/web-vitals) for production lifecycle handling.
+
 This observer reports shifts seen during the current page session. It is not the distribution of real visits.
 
 ```javascript

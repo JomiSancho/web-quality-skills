@@ -4,7 +4,7 @@ description: Apply modern web development best practices for security, compatibi
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.1"
+  version: "2.2.0"
 ---
 
 # Best practices
@@ -31,7 +31,7 @@ Read [the security reference](references/SECURITY.md) when security is in scope 
 At minimum:
 
 * **Use HTTPS without mixed content.** Add HSTS only after confirming every relevant subdomain supports HTTPS.
-* **Treat a strict CSP as defense in depth.** Prefer nonces or hashes and test with report-only before enforcement.
+* **Treat a strict CSP as defense in depth.** Prefer nonces or hashes and test with report-only before enforcement. If CSP blocks a stylesheet's inline load handler, keep CSP intact and use a stylesheet link. Verify [computed styles and cache behavior](../performance/SKILL.md#resource-loading) even after a successful download.
 * **Sanitize untrusted HTML and protect DOM XSS sinks.** Prefer text APIs when markup is not required.
 * **Pin and review third-party code.** Use SRI where the delivery model supports it and keep dependencies patched.
 * **Verify response headers at runtime.** Source configuration alone does not prove what the deployed page sends.
@@ -86,32 +86,7 @@ At minimum:
 
 ### Feature detection
 
-```javascript
-// ❌ Browser detection (brittle)
-if (navigator.userAgent.includes('Chrome')) {
-  // Chrome-specific code
-}
-
-// ✅ Feature detection
-if ('IntersectionObserver' in window) {
-  // Use IntersectionObserver
-} else {
-  // Fallback
-}
-
-// ✅ Using @supports in CSS
-@supports (display: grid) {
-  .container {
-    display: grid;
-  }
-}
-
-@supports not (display: grid) {
-  .container {
-    display: flex;
-  }
-}
-```
+Check for the required platform feature before using it. See [JavaScript and CSS examples](references/BROWSER.md#feature-detection).
 
 ### Polyfills (when needed)
 
@@ -136,32 +111,7 @@ If you must load a polyfill at runtime, append a script element — never use `d
 
 ## Deprecated APIs
 
-### Avoid these
-
-```javascript
-// ❌ document.write (blocks parsing)
-document.write('<script src="..."></script>');
-
-// ✅ Dynamic script loading
-const script = document.createElement('script');
-script.src = '...';
-document.head.appendChild(script);
-
-// ❌ Synchronous XHR (blocks main thread)
-const xhr = new XMLHttpRequest();
-xhr.open('GET', url, false); // false = synchronous
-
-// ✅ Async fetch
-const response = await fetch(url);
-
-// ❌ Application Cache (deprecated)
-<html manifest="cache.manifest">
-
-// ✅ Service Workers
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js');
-}
-```
+Replace synchronous XHR, document writes and Application Cache. Review [replacement examples](references/BROWSER.md#deprecated-apis).
 
 ### Event listener passive
 
@@ -184,19 +134,13 @@ element.addEventListener('touchstart', handler, { passive: false });
 
 ### No console errors
 
-```javascript
-// ❌ Errors in production
-console.log('Debug info'); // Remove in production
-throw new Error('Unhandled'); // Catch all errors
+Handle expected failures at the operation boundary. Provide a recovery action. Forward only reviewed event classes through the [global reporting pattern](#global-error-handler).
 
-// ✅ Proper error handling
+```javascript
 try {
-  riskyOperation();
-} catch (error) {
-  // Log to error tracking service
-  errorTracker.captureException(error);
-  // Show user-friendly message
-  showErrorMessage('Something went wrong. Please try again.');
+  await saveChanges();
+} catch {
+  showErrorMessage('Could not save your changes. Try again.');
 }
 ```
 
@@ -208,10 +152,6 @@ class ErrorBoundary extends React.Component {
   
   static getDerivedStateFromError(error) {
     return { hasError: true };
-  }
-  
-  componentDidCatch(error, info) {
-    errorTracker.captureException(error, { extra: info });
   }
   
   render() {
@@ -230,104 +170,48 @@ class ErrorBoundary extends React.Component {
 
 ### Global error handler
 
-```javascript
-// Catch unhandled errors
-window.addEventListener('error', (event) => {
-  errorTracker.captureException(event.error);
-});
+Reuse the approved collection decision and transport. Inspect the final network request for accidental cookies, referrers and automatic SDK fields. Keep messages, stack traces, URLs and rejection values local. Pass a fixed event class only.
 
-// Catch unhandled promise rejections
-window.addEventListener('unhandledrejection', (event) => {
-  errorTracker.captureException(event.reason);
-});
+```javascript
+// The approved reporter must also disable automatic URL and stack enrichment.
+for (const kind of ['error', 'unhandledrejection']) {
+  window.addEventListener(kind, () => {
+    if (window.rumAllowed?.() !== true) return;
+    try {
+      Promise.resolve(window.errorTracker?.report({kind})).catch(() => {});
+    } catch { /* Do not recursively report pipeline errors. */ }
+  });
+}
 ```
 
 ---
 
 ## Source maps
 
-### Production configuration
-
-```javascript
-// ❌ Source maps exposed in production
-// webpack.config.js
-module.exports = {
-  devtool: 'source-map', // Exposes source code
-};
-
-// ✅ Hidden source maps (uploaded to error tracker)
-module.exports = {
-  devtool: 'hidden-source-map',
-};
-
-// ✅ Or no source maps in production
-module.exports = {
-  devtool: process.env.NODE_ENV === 'production' ? false : 'source-map',
-};
-```
-
-**Strip `sourcesContent` from production maps** when uploading to your error tracker. By default, bundlers embed the full original source inside the `.map` file — anyone who obtains the map (including via a misconfigured upload step) gets your unminified code. Configure your bundler to omit `sourcesContent`, or use a Sentry/Bugsnag CLI flag that does so when uploading.
-
-Vite `build.sourcemap: 'hidden'` and Webpack hidden maps suppress the reference comment. The map files still exist. Upload privately if required, exclude them from the public artifact and check the deployment manifest.
-
----
+Inspect public artifacts after deployment. Hidden maps still exist. Review [production configurations](references/BROWSER.md#production-configuration) before uploading any map to a tracker.
 
 ## Performance best practices
 
 ### Avoid blocking patterns
 
-```javascript
-// ❌ Blocking script
-<script src="heavy-library.js"></script>
-
-// ✅ Deferred script
-<script defer src="heavy-library.js"></script>
-
-// ❌ Blocking CSS import
-@import url('other-styles.css');
-
-// ✅ Link tags (parallel loading)
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="other-styles.css">
-```
+Load independent stylesheets through head links and defer noncritical scripts. Test computed styles and keyboard behavior under the actual CSP. See [browser examples](references/BROWSER.md#loading) for markup.
 
 ### Efficient event handlers
 
-```javascript
-// ❌ Handler on every element
-items.forEach(item => {
-  item.addEventListener('click', handleClick);
-});
+Use one listener on the list container. Calling `matches` on the original target misses clicks on nested icons. Resolve the [closest control](https://developer.mozilla.org/en-US/docs/Web/API/Element/closest) and pass that control to the action. Use native buttons for keyboard activation.
 
-// ✅ Event delegation
-container.addEventListener('click', (e) => {
-  if (e.target.matches('.item')) {
-    handleClick(e);
-  }
+```javascript
+container.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return;
+  const item = event.target.closest('button.item');
+  if (!item || !container.contains(item) || item.matches(':disabled, [aria-disabled="true"]')) return;
+  handleClick(item);
 });
 ```
 
 ### Memory management
 
-```javascript
-// ❌ Memory leak (never removed)
-const handler = () => { /* ... */ };
-window.addEventListener('resize', handler);
-
-// ✅ Cleanup when done
-const handler = () => { /* ... */ };
-window.addEventListener('resize', handler);
-
-// Later, when component unmounts:
-window.removeEventListener('resize', handler);
-
-// ✅ Using AbortController
-const controller = new AbortController();
-window.addEventListener('resize', handler, { signal: controller.signal });
-
-// Cleanup:
-controller.abort();
-```
+Remove long-lived listeners on teardown. Compare [explicit cleanup and abort signals](references/BROWSER.md#cleanup).
 
 ---
 
@@ -424,6 +308,8 @@ findNearbyButton.addEventListener('click', async () => {
 Compare intended policy with the actual document response after redirects, middleware, caching and CDN processing. Use an authorized local test origin. In Laravel compare public, authenticated and denied requests, including middleware errors. In WordPress compare anonymous cached pages with uncached authenticated previews. Inspect effective CSP and Permissions-Policy in the browser without requesting devices. Record only directive names and outcomes. See [Permissions Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Permissions_Policy).
 
 ### Permissions policy
+
+Define expectations per feature and frame. A first-party map may need geolocation while camera and microphone remain denied. Separate header delivery, effective policy and the user's actual grant. Unsupported browser inspection is `no-data`. Leave unspecified features outside the assessment.
 
 Send `Permissions-Policy` as an HTTP response header. Browsers ignore it in `<meta http-equiv>`. Origins in the header are double-quoted strings.
 

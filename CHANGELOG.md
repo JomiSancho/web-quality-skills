@@ -2,11 +2,42 @@
 
 Dates use YYYY-MM-DD. Fork entries use the Git tag date. The upstream history below identifies the source and date of each entry.
 
-## Unreleased
+## [2.2.0](https://github.com/JomiSancho/web-quality-skills/tree/v2.2.0) - 2026-12-17
+
+The six skills now distinguish the requested screen from the response that loaded and report gaps in the evidence used to verify a fix.
 
 ### Added
 
 - Added a [Spanish README](README.es.md) generated from the English guide and a reviewed translation catalog. Local checks and a GitHub Actions workflow detect stale translations and changes to shared commands, links and thresholds.
+- Added local screen and state checks, a 320 CSS pixel viewport, configurable Permissions Policy checks and before/after evidence for manual review.
+- Added canonical source and conflict reporting, reciprocal language checks and detection of repeated entities inside nested JSON-LD graphs.
+- Added one-cohort field assessment and local helpers for grouping interactions and identifying the largest layout shift window.
+- Added separate Windows and Linux checks for browser behavior and clean Codex plugin installation. Documented a project-only GitHub CLI option inspired by [tommaso-moro's proposal](https://github.com/addyosmani/web-quality-skills/pull/27).
+
+### Changed
+
+- Separated the provider's PageSpeed Insights verdict from full three-metric coverage. Missing URL metrics stay missing when origin or lab observations are available.
+- Moved longer accessibility and browser examples into linked references. Added keyboard activation, multiple form errors, text spacing, forced colors and sticky focus checks.
+- Updated SEO examples to use visible product evidence and distinguish declared canonicals from search engine selection.
+
+### Fixed
+
+- A sign-in redirect can no longer pass as the requested private view. Comparisons flag missing evidence and reject mismatched contexts.
+- Body links no longer count as valid head canonicals. The WordPress pagination control now uses a real head declaration.
+- Repaired notification targets, keyboard tabs, the password label and nested button clicks. Split mixed-language examples into independently testable snippets.
+- Replaced inline CSS load handlers that failed under strict CSP. The click-only widget waits for deliberate activation and permission.
+
+### Security and privacy
+
+- Bound RUM callbacks to the initial document route and tested revoked consent, unknown routes, cookies and referrers. The error reporting example sends only approved event classes.
+
+### Compatibility
+
+- Browser reports use schema 2. Capture a fresh baseline. Private checks require an expected screen and state. Set policy expectations explicitly. Existing skill names and plugin identifiers are unchanged.
+
+### Tests
+
+- Added local browser regressions for private and public journeys, CSS delivery, RUM and service worker caching, plus checks for field cohorts, interactions and layout shifts. The field and RUM changes build on our upstream proposals [#29](https://github.com/addyosmani/web-quality-skills/pull/29) and [#30](https://github.com/addyosmani/web-quality-skills/pull/30). Cache tests extend [#28](https://github.com/addyosmani/web-quality-skills/pull/28).
 
 ## [2.1.1](https://github.com/JomiSancho/web-quality-skills/tree/v2.1.1) - 2026-12-16
 

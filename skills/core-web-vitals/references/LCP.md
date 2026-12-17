@@ -2,13 +2,7 @@
 
 ## What is LCP?
 
-Largest Contentful Paint (LCP) measures when the largest content element in the viewport becomes visible. This is typically:
-
-- An `<img>` element
-- An `<image>` element inside `<svg>`
-- A `<video>` poster or first frame, whichever is painted first ([LCP candidates](https://web.dev/articles/lcp))
-- An element with a background image via `url()`
-- A block-level element containing text nodes
+Largest Contentful Paint (LCP) tracks the largest eligible image or text block painted in the viewport. [Candidates](https://web.dev/articles/lcp) include HTML and SVG images, CSS background images loaded by `url()`, and a video's poster or first frame, whichever paints first.
 
 ## LCP timeline
 
@@ -73,20 +67,12 @@ res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
 ### 3. Render blocking resources
 
 **Critical CSS pattern:**
+
 ```html
-<head>
-  <!-- Inline critical CSS -->
-  <style>
-    /* Only styles shown to be worth inlining by measurements */
-    .hero { /* ... */ }
-    .nav { /* ... */ }
-  </style>
-  
-  <!-- Defer non-critical CSS -->
-  <link rel="preload" href="/styles.css" as="style" 
-        onload="this.onload=null;this.rel='stylesheet'">
-</head>
+<link rel="stylesheet" href="/styles.css">
 ```
+
+Measure the blocking cost before deferring CSS. Keep required styles available without JavaScript. Inline load handlers can be blocked by CSP. Verify computed styles after a cold and a cached navigation.
 
 **Defer JavaScript:**
 ```html
@@ -102,9 +88,7 @@ res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
 
 ### 4. Client-side rendering
 
-**Problem:** Content not in initial HTML.
-
-**Solutions:**
+When rendering delays discovery, compare returning the main content in the initial response with the current client-side approach.
 
 **Server-side rendering (SSR):**
 ```javascript

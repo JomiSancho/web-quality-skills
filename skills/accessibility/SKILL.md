@@ -4,7 +4,7 @@ description: Audit and improve web accessibility following WCAG 2.2 guidelines. 
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.1"
+  version: "2.2.0"
 ---
 
 # Accessibility (a11y)
@@ -146,27 +146,7 @@ WCAG defines large text in points: at least 18pt, or 14pt bold. At 1pt = 1.333 C
 </div>
 ```
 
-### Media alternatives (1.2)
-
-```html
-<!-- Video with captions -->
-<video controls>
-  <source src="video.mp4" type="video/mp4">
-  <track kind="captions" src="captions.vtt" srclang="en" label="English" default>
-  <track kind="descriptions" src="descriptions.vtt" srclang="en" label="Descriptions">
-</video>
-
-<!-- Audio with transcript -->
-<audio controls>
-  <source src="podcast.mp3" type="audio/mp3">
-</audio>
-<details>
-  <summary>Transcript</summary>
-  <p>Full transcript text...</p>
-</details>
-```
-
----
+Check captions, audio descriptions and transcripts against the [media examples](references/INTERACTION.md#media-alternatives-12). Verify playback support with the user's player. Test [reflow, text spacing and forced colors](references/INTERACTION.md#reflow-and-visibility) before signing off.
 
 ## Operable
 
@@ -179,11 +159,17 @@ WCAG defines large text in points: at least 18pt, or 14pt bold. At 1pt = 1.333 C
 <div class="card" onclick="handleAction()">Open</div>
 
 <!-- ✅ Best: use a native button -->
-<button type="button" onclick="handleAction()">Open</button>
+<button type="button" id="open-card">Open</button>
+```
+
+In an external script, register one click handler on the native button.
+
+```javascript
+document.querySelector('#open-card').addEventListener('click', handleAction);
 ```
 
 ```javascript
-// ✅ When you MUST use a non-interactive element (e.g. div with role="button"),
+// If you must use a non-interactive element (e.g. div with role="button"),
 // make it focusable AND handle keyboard activation. Do NOT add this to a native
 // <button> — Enter/Space already fire click, so you'd double-trigger.
 element.setAttribute('role', 'button');
@@ -203,7 +189,7 @@ element.addEventListener('keydown', (e) => {
 
 ```css
 /* ❌ Never remove focus outlines */
-*:focus { outline: none; }
+/* Removing the outline can hide focus, especially in forced colors. */
 
 /* Keep the browser fallback. Verify the indicator on each background. */
 
@@ -375,7 +361,8 @@ Login flows must not rely on cognitive function tests (e.g., remembering a passw
 
 ```html
 <!-- ✅ Allow paste in password fields -->
-<input type="password" id="password" autocomplete="current-password">
+<label for="password">Password</label>
+<input type="password" name="password" id="password" autocomplete="current-password">
 
 <!-- ✅ Offer passwordless alternatives -->
 <button type="button">Sign in with passkey</button>
@@ -403,11 +390,11 @@ Login flows must not rely on cognitive function tests (e.g., remembering a passw
 <label><input type="checkbox"> Option</label>
 ```
 
-**When ARIA is needed,** use the correct roles and states. See the [ARIA tabs pattern](references/A11Y-PATTERNS.md#aria-tabs) for a complete tablist example.
+**When ARIA is needed,** use the correct roles and states. See the [ARIA tabs pattern](references/INTERACTION.md#aria-tabs) for a complete tablist example.
 
 ### Live regions (4.1.3)
 
-Use `aria-live` regions to announce dynamic content changes without moving focus. See the [live regions pattern](references/A11Y-PATTERNS.md#live-regions-and-notifications) for markup and a `showNotification()` helper.
+Use `aria-live` regions to announce dynamic content changes without moving focus. See the [live regions pattern](references/INTERACTION.md#live-regions-and-notifications) for markup and a `showNotification()` helper.
 
 ---
 
@@ -436,7 +423,7 @@ axe https://example.com
 - [ ] **Focus order:** Logical and follows visual order
 - [ ] **Target size:** Interactive elements meet 24×24 CSS px or document a 2.5.8 exception
 
-See the [screen reader commands reference](references/A11Y-PATTERNS.md#screen-reader-commands) for VoiceOver and NVDA shortcuts.
+See the [screen reader commands reference](references/INTERACTION.md#screen-reader-commands) for VoiceOver and NVDA shortcuts.
 
 ---
 

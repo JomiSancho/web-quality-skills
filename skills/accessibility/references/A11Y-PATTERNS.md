@@ -74,21 +74,27 @@ Keep a persistent live region and associate each message with its input. Revalid
   <input type="email" name="email" id="email" required autocomplete="email"
          aria-describedby="email-error">
   <p id="email-error"></p>
+  <label for="name">Name</label>
+  <input id="name" name="name" required autocomplete="name" aria-describedby="name-error">
+  <p id="name-error"></p>
   <button type="submit">Continue</button>
 </form>
 <script>
 const form = document.querySelector('#contact');
-const field = form.querySelector('#email');
+const fields = [...form.querySelectorAll('input[required]')];
 form.addEventListener('submit', event => {
-  const valid = field.validity.valid;
-  field.setAttribute('aria-invalid', String(!valid));
-  form.querySelector('#email-error').textContent =
-    valid ? '' : 'Enter an email such as name@example.org.';
-  form.querySelector('#error-summary').textContent =
-    valid ? '' : 'One field needs your attention.';
-  if (!valid) {
+  const invalid = fields.filter(field => {
+    const bad = !field.validity.valid;
+    field.setAttribute('aria-invalid', String(bad));
+    const message = field.type === 'email' ? 'Enter an email such as name@example.org.' : 'Enter a name.';
+    document.getElementById(field.id + '-error').textContent = bad ? message : '';
+    return bad;
+  });
+  const labels = invalid.map(field => field.labels[0].textContent);
+  form.querySelector('#error-summary').textContent = labels.length ? 'Check ' + labels.join(', ') + '.' : '';
+  if (invalid.length) {
     event.preventDefault();
-    field.focus();
+    invalid[0].focus();
   }
 });
 </script>
@@ -154,68 +160,4 @@ Also applies to sliders, map panning, colour pickers, and similar drag-based wid
 
 ---
 
-## ARIA tabs
-
-Tabs require `role="tablist"`, `role="tab"`, and `role="tabpanel"` with proper `aria-selected`, `aria-controls`, and keyboard support.
-
-```html
-<div role="tablist" aria-label="Product information">
-  <button role="tab" id="tab-1" aria-selected="true"
-          aria-controls="panel-1">Description</button>
-  <button role="tab" id="tab-2" aria-selected="false"
-          aria-controls="panel-2" tabindex="-1">Reviews</button>
-</div>
-<div role="tabpanel" id="panel-1" aria-labelledby="tab-1">
-  <!-- Panel content -->
-</div>
-<div role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
-  <!-- Panel content -->
-</div>
-```
-
-Arrow keys should move focus between tabs; the active tab receives `tabindex="0"` while inactive tabs use `tabindex="-1"`.
-
----
-
-## Live regions and notifications
-
-Use `aria-live` to announce dynamic content changes to screen readers without moving focus.
-
-```html
-<!-- Status updates (polite — waits for pause in speech) -->
-<div aria-live="polite" aria-atomic="true" class="status">
-  <!-- Content updates announced to screen readers -->
-</div>
-
-<!-- Urgent alerts (assertive — interrupts) -->
-<div role="alert" aria-live="assertive">
-  <!-- Interrupts current announcement -->
-</div>
-```
-
-```javascript
-function showNotification(message, type = 'polite') {
-  const container = document.getElementById(`${type}-announcer`);
-  container.textContent = '';
-  requestAnimationFrame(() => {
-    container.textContent = message;
-  });
-}
-```
-
-Clear the container before writing to ensure the same message triggers a new announcement.
-
----
-
-## Screen reader commands
-
-Quick reference for the most common screen reader shortcuts.
-
-| Action | VoiceOver (Mac) | NVDA (Windows) |
-|--------|-----------------|----------------|
-| Start/Stop | ⌘ + F5 | Ctrl + Alt + N |
-| Next item | VO + → | ↓ |
-| Previous item | VO + ← | ↑ |
-| Activate | VO + Space | Enter |
-| Headings list | VO + U, then arrows | H / Shift + H |
-| Links list | VO + U | K / Shift + K |
+See [keyboard tabs and live updates](INTERACTION.md) for additional patterns. Verify [error identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) and focus in the complete form.

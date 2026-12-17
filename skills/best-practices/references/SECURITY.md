@@ -168,8 +168,11 @@ element.innerHTML = DOMPurify.sanitize(userInput);
 ```javascript
 // ❌ Insecure cookie
 document.cookie = "session=abc123";
+```
 
-// ✅ Secure cookie (server-side)
+Set the session cookie on the server.
+
+```http
 Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Strict; Path=/
 ```
 

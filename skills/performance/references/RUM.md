@@ -18,8 +18,8 @@ const routes = new Map([
   ['catalog', '/catalog'],
   ['campaign', '/campaign/:campaign']
 ]);
+const route = routes.get(window.APP_ROUTE_NAME);
 function sendToRum({name, value, rating, navigationType}) {
-  const route = routes.get(window.APP_ROUTE_NAME);
   if (!route || window.rumAllowed?.() !== true) return;
   const body = JSON.stringify({
     name, value, rating, navigationType, route,
@@ -32,14 +32,14 @@ function sendToRum({name, value, rating, navigationType}) {
 }
 
 // Register only after the application's collection decision.
-if (window.rumAllowed?.() === true) {
+if (route && window.rumAllowed?.() === true) {
   onCLS(sendToRum);
   onINP(sendToRum);
   onLCP(sendToRum);
 }
 ```
 
-For client-side navigation bind the correct template to the measured lifecycle, or skip attribution. Define sampling, retention, access and server log redaction before enabling the endpoint. Adapt the payload to the existing backend. Do not include query strings, user-entered text, full DOM fragments, or other personal data. The `web-vitals/attribution` build can add element or script details; review them and send only explicit, low-cardinality fields that fit the site's privacy model.
+Initialize once at document startup. This captures the initial template even if a callback fires after a soft navigation. Measure subsequent views only with explicit lifecycle boundaries and separate attribution. Skip attribution when the original route is unknown. Define sampling, retention, access and server log redaction before enabling the endpoint. Adapt the payload to the existing backend. Do not include query strings, user-entered text, full DOM fragments, or other personal data. The `web-vitals/attribution` build can add element or script details; review them and send only explicit, low-cardinality fields that fit the site's privacy model.
 
 ## Collection rules
 
@@ -60,6 +60,8 @@ For each route or product journey, report:
 * important segments such as form factor, release, and navigation type
 
 Do not use an average as the pass/fail signal. Assess each Core Web Vital at p75; all three p75 values must meet their good thresholds for the route or origin to pass the combined assessment.
+
+Record the [PageSpeed Insights field assessment](https://developers.google.com/speed/docs/insights/v5/about) separately. With insufficient INP, PSI can pass when LCP and CLS are both good. Keep INP and full three-metric coverage as `no-data`. Missing LCP or CLS prevents a PSI assessment. Never substitute an origin value or a desktop trace for a missing mobile URL metric.
 
 CrUX and first-party RUM can disagree because they cover different users, browsers, routes, sampling rules, and time windows. Document those differences before treating either source as wrong.
 

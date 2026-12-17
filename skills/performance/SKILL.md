@@ -1,10 +1,10 @@
 ---
 name: performance
-description: Optimize web performance for faster loading and better user experience. Use when asked to "speed up my site", "optimize performance", "reduce load time", "fix slow loading", "improve page speed", or "performance audit". Diagnose slow page loads, caching and runtime performance. Recognize equivalent requests in other languages.
+description: Optimize web performance for faster loading and better user experience. Use when asked to "speed up my site", "optimize performance", "reduce load time", "fix slow loading", "improve page speed", or "performance audit". Diagnose slow page loads, caching, stylesheet delivery under CSP, delayed widgets and runtime performance. Recognize equivalent requests in other languages.
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.1"
+  version: "2.2.0"
 ---
 
 # Performance optimization
@@ -79,15 +79,13 @@ Preload only resources whose late discovery is visible in the trace. Each preloa
 ```
 `moderate` waits for a stronger intent signal than eager modes. Measure prediction hit rate, transferred bytes, and server cost; a wrong prerender is roughly an unused navigation. See [core-web-vitals → LCP](../core-web-vitals/SKILL.md#lcp-largest-contentful-paint) for the tradeoffs and the `prerenderingchange` gating needed for analytics.
 
-**Defer non-critical CSS:**
-```html
-<!-- Critical CSS inlined -->
-<style>/* Above-fold styles */</style>
+**Defer non-critical CSS only after measuring the benefit.** Use a normal stylesheet as the baseline.
 
-<!-- Non-critical CSS -->
-<link rel="preload" href="/styles.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="/styles.css"></noscript>
+```html
+<link rel="stylesheet" href="/styles.css">
 ```
+
+A successful preload can leave a page unstyled when [CSP blocks the inline load handler](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src-attr). For optional component styles, let an allowed external module add a stylesheet when the component mounts. Keep essential styles in the head. Verify computed styles with the deployed policy, cold and warm caches, and JavaScript disabled. Preserve the policy.
 
 ### JavaScript optimization
 
@@ -298,9 +296,10 @@ requestAnimationFrame(animate);
 ```
 
 ### Virtualize long lists
-```javascript
-// For lists > 100 items, render only visible items
-// Use libraries like react-window, vue-virtual-scroller, or native CSS:
+
+Measure before introducing virtualization. For offscreen rows that should remain in the DOM, try skipping rendering with CSS. Size the placeholder from measured row heights.
+
+```css
 .virtual-list {
   content-visibility: auto;
   contain-intrinsic-size: 0 50px; /* Estimated item height */
@@ -335,38 +334,40 @@ Pair this with Speculation Rules (above) for instant + animated navigations.
 ## Third-party scripts
 
 ### Load strategies
-```javascript
-// ❌ Blocks main thread
-<script src="https://analytics.example.com/script.js"></script>
 
-// ✅ Async loading
-<script async src="https://analytics.example.com/script.js"></script>
-
-// ✅ Delay until interaction
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const observer = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) {
-      const script = document.createElement('script');
-      script.src = 'https://widget.example.com/embed.js';
-      document.body.appendChild(script);
-      observer.disconnect();
-    }
-  });
-  observer.observe(document.querySelector('#widget-container'));
-});
-</script>
-```
+Use [IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) when visibility is the trigger. Scrolling a placeholder into view can trigger it without user intent. Keep click-only widgets local until the user activates the control and the application permits loading.
 
 ### Facade pattern
+
 ```html
-<!-- Show static placeholder until interaction -->
-<div class="youtube-facade" 
-     data-video-id="abc123" 
-     onclick="loadYouTube(this)">
-  <img src="/thumbnails/abc123.jpg" alt="Video title">
-  <button aria-label="Play video">▶</button>
-</div>
+<button id="widget" type="button">Load interactive map</button>
+<p id="widget-status" role="status"></p>
+```
+
+Load the following code through an allowed external module. Check vendor access against the project's CSP and collection decision. Keep a working fallback when scripts are unavailable.
+
+```javascript
+const button = document.querySelector('#widget');
+const status = document.querySelector('#widget-status');
+let started = false;
+button.addEventListener('click', () => {
+  if (started) return;
+  if (window.widgetAllowed?.() !== true) {
+    status.textContent = 'Check your map settings before loading.';
+    return;
+  }
+  started = true;
+  status.textContent = 'Loading map';
+  const script = document.createElement('script');
+  script.src = 'https://widget.example.com/embed.js';
+  script.addEventListener('load', () => { status.textContent = 'Map script loaded'; });
+  script.addEventListener('error', () => {
+    started = false;
+    script.remove();
+    status.textContent = 'Map unavailable. Try again.';
+  });
+  document.head.append(script);
+});
 ```
 
 ## Measurement

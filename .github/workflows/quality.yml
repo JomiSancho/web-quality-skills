@@ -1,0 +1,47 @@
+name: Skill verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Browser and Codex (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      WQS_BROWSER: chromium
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run validate
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm test
+      - name: Check discovery in a clean local marketplace
+        shell: pwsh
+        run: |
+          $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP 'codex-home'
+          New-Item -ItemType Directory -Path $env:CODEX_HOME
+          $tools = Join-Path $env:RUNNER_TEMP 'tools'
+          npm install --prefix $tools --ignore-scripts --no-save --no-audit --no-fund @openai/codex@0.178.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:WQS_CODEX_JS = Join-Path $tools 'node_modules/@openai/codex/bin/codex.js'
+          node $env:WQS_CODEX_JS plugin marketplace add $PWD.Path
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node $env:WQS_CODEX_JS plugin add web-quality-skills@web-quality-skills
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/codex.cjs

@@ -5,6 +5,9 @@ const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const names = ['accessibility','best-practices','core-web-vitals','performance','seo','web-quality-audit'];
 const version = require('../package.json').version;
+const lock = require('../package-lock.json');
+assert.equal(lock.version,version);
+assert.equal(lock.packages[''].version,version);
 assert.deepEqual(fs.readdirSync('skills').sort(), names);
 for (const file of ['.codex-plugin/plugin.json','.claude-plugin/plugin.json','gemini-extension.json']) {
   assert.equal(JSON.parse(fs.readFileSync(file)).version,version);

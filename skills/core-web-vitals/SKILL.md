@@ -4,7 +4,7 @@ description: Optimize Core Web Vitals (LCP, INP, CLS) for better page experience
 license: MIT
 metadata:
   author: web-quality-skills
-  version: "2.1.1"
+  version: "2.2.0"
 ---
 
 # Core Web Vitals optimization
@@ -32,6 +32,8 @@ If only source code is available, identify likely causes but do not claim that L
 | **INP** | Interactivity | ≤ 200ms | > 200ms to ≤ 500ms | > 500ms |
 | **CLS** | Visual Stability | ≤ 0.1 | > 0.1 to ≤ 0.25 | > 0.25 |
 
+Record the [PageSpeed Insights field assessment](https://developers.google.com/speed/docs/insights/v5/about) separately. With insufficient INP, PSI can pass when LCP and CLS are both good. Keep INP and full three-metric coverage as `no-data`. Missing LCP or CLS prevents a PSI assessment. Never substitute an origin value or a desktop trace for a missing mobile URL metric.
+
 Google measures at the **75th percentile** — 75% of page visits must meet "Good" thresholds.
 
 ---
@@ -56,15 +58,12 @@ Fix: CDN, caching, optimized backend, edge rendering
 ```
 
 **2. Render-blocking resources**
-```html
-<!-- ❌ Blocks rendering -->
-<link rel="stylesheet" href="/all-styles.css">
 
-<!-- ✅ Critical CSS inlined, rest deferred -->
-<style>/* Critical above-fold CSS */</style>
-<link rel="preload" href="/styles.css" as="style" 
-      onload="this.onload=null;this.rel='stylesheet'">
+```html
+<link rel="stylesheet" href="/styles.css">
 ```
+
+Measure the blocking cost before deferring CSS. Keep required styles available without JavaScript. Inline load handlers can be blocked by CSP. Verify computed styles after a cold and a cached navigation.
 
 **3. Slow resource load times**
 ```html

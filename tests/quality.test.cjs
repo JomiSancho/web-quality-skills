@@ -41,15 +41,15 @@ const server = http.createServer((req,res) => {
   }
   res.setHeader('Content-Type','text/html');
   if (u === '/page/2/') res.setHeader('Permissions-Policy',policy);
-  res.end(sample + (u === '/page/2/' ?
-    '<link rel="canonical" href="/page/2/"><main><h1>Page 2</h1></main>' :
-    '<meta http-equiv="Permissions-Policy" content="'+policy+'"><button></button>'));
+  res.end(head+'<title>Control</title>' + (u === '/page/2/' ?
+    '<link rel="canonical" href="/page/2/"><body><main><h1>Page 2</h1></main>' :
+    '<meta http-equiv="Permissions-Policy" content="'+policy+'"><body><main data-wqs-screen="account" data-wqs-state="authorized"><button></button></main>'));
 });
 
 before(async () => {
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   url = 'http://127.0.0.1:'+server.address().port;
-  browser = await chromium.launch({channel:process.env.WQS_BROWSER || 'chrome'});
+  browser = await chromium.launch(process.env.WQS_BROWSER==='chromium'?{}:{channel:process.env.WQS_BROWSER || 'chrome'});
 });
 after(async () => { await browser?.close(); server.close(); });
 async function pageFor(t) {
@@ -135,6 +135,7 @@ test('Submit errors clear when corrected',async t=>{
   const page = await pageFor(t);
   await page.setContent(sample+pattern('Error handling'));
   await page.evaluate(()=>document.querySelector('form').addEventListener('submit',e=>e.preventDefault()));
+  await page.fill('#name','Test');
   for (const [value,bad] of [['',true],['wrong',true],['a@example.org',false]]) {
     await page.fill('#email',value);
     await page.click('button');
@@ -145,8 +146,9 @@ test('Submit errors clear when corrected',async t=>{
 });
 
 test('Policy header, scope, pagination, missing field data and comparison', async()=>{
-  const a = await run(url,'private','account');
-  const b = await run(url+'/page/2/','public','category');
+  const policy={camera:false,microphone:false,geolocation:false};
+  const a = await run(url,'private','account',{screen:'account',state:'authorized',policy});
+  const b = await run(url+'/page/2/','public','category',{policy});
   for (const row of a.rows) {
     assert.equal(row.restrictedFeatures,'fail');
     assert.equal(row.seo,'not-applicable');
